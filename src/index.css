@@ -1,0 +1,172 @@
+/* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-basalt-950: #0e0e11;
+  --color-basalt-900: #141417;
+  --color-basalt-800: #1c1c21;
+  --color-basalt-700: #26262d;
+  --color-basalt-600: #34343e;
+  --color-ember-500: #d97706;
+  --color-star-iron: #94a3b8;
+  --color-torag-gold: #eab308;
+  --color-kazgar-crimson: #ef4444;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #141417;
+    color: #e2e8f0;
+    font-family: var(--font-sans);
+    letter-spacing: 0.01em;
+    overscroll-behavior: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+@keyframes slow-pulse-ring {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.09);
+  }
+}
+
+@keyframes tunnel-dash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes dice-shake {
+  0% {
+    transform: rotate(0deg) scale(0.92);
+  }
+  25% {
+    transform: rotate(-8deg) scale(1.04);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.06);
+  }
+  75% {
+    transform: rotate(-4deg) scale(1.02);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-engine-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: slow-pulse-ring 3.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-tunnel-flow {
+  animation: tunnel-dash 3.5s linear infinite;
+}
+
+.animate-dice-roll {
+  animation: dice-shake 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes attack-chevron-wave {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+.animate-attack-step-1 {
+  animation: attack-chevron-wave 1.05s ease-in-out infinite;
+  animation-delay: 0ms;
+}
+
+.animate-attack-step-2 {
+  animation: attack-chevron-wave 1.05s ease-in-out infinite;
+  animation-delay: 180ms;
+}
+
+.animate-attack-step-3 {
+  animation: attack-chevron-wave 1.05s ease-in-out infinite;
+  animation-delay: 360ms;
+}
+
+.animate-attack-step-4 {
+  animation: attack-chevron-wave 1.05s ease-in-out infinite;
+  animation-delay: 540ms;
+}
+
+@keyframes impact-shake {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-4px, 2px, 0);
+  }
+  50% {
+    transform: translate3d(4px, -2px, 0);
+  }
+  75% {
+    transform: translate3d(-2px, 1px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-impact-shake {
+  animation: impact-shake 160ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-engine-ring,
+  .animate-tunnel-flow,
+  .animate-dice-roll,
+  .animate-attack-step-1,
+  .animate-attack-step-2,
+  .animate-attack-step-3,
+  .animate-attack-step-4,
+  .animate-impact-shake {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek scrollbars for strategy drawers & logs */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #141417;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #34343e;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4b5563;
+}

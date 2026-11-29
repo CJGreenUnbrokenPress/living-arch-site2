@@ -1,0 +1,6 @@
+{
+  "name": "Covenant of the Tor: Keystone & Chain",
+  "description": "Asymmetric turn-based grand strategy board game set on the granite world of the Tor, featuring doctrinal Rock-Paper-Scissors clashes, Risk-style dice combat, subterranean tunnels, and mouse, touch, and gamepad controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
