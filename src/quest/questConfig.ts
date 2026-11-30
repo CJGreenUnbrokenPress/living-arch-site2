@@ -32,6 +32,8 @@ export interface SubArchQuestState {
   heartShard: string | null;
   rivetsQuenched: boolean;
   handShard: string | null;
+  astrolabeAligned: boolean;
+  brainShard: string | null;
 }
 
 export const DEFAULT_QUEST_STATE: SubArchQuestState = {
@@ -49,6 +51,8 @@ export const DEFAULT_QUEST_STATE: SubArchQuestState = {
   heartShard: null,
   rivetsQuenched: false,
   handShard: null,
+  astrolabeAligned: false,
+  brainShard: null,
 };
 
 export function shouldBypassThresholdCurtain(): boolean {
@@ -88,6 +92,11 @@ export function loadSubArchQuestState(): SubArchQuestState {
       typeof parsed.handShard === 'string' && /^HND3-[A-Z0-9]{4}-[A-F0-9]{8}$/.test(parsed.handShard)
         ? parsed.handShard
         : null;
+    const storedBrainShard =
+      typeof parsed.brainShard === 'string' &&
+      /^BRN3-[A-Z0-9]{4}-[A-F0-9]{8}$/.test(parsed.brainShard)
+        ? parsed.brainShard
+        : null;
     return {
       lang: parsed.lang === 'es' ? 'es' : 'en',
       calmLights: typeof parsed.calmLights === 'boolean' ? parsed.calmLights : reduced,
@@ -95,7 +104,7 @@ export function loadSubArchQuestState(): SubArchQuestState {
       unlockedEngines: {
         heart: Boolean(engines?.heart) || Boolean(storedHeartShard),
         hand: Boolean(engines?.hand) || Boolean(storedHandShard),
-        brain: Boolean(engines?.brain),
+        brain: Boolean(engines?.brain) || Boolean(storedBrainShard),
       },
       duckClicks:
         typeof parsed.duckClicks === 'number' && parsed.duckClicks >= 0
@@ -106,6 +115,8 @@ export function loadSubArchQuestState(): SubArchQuestState {
       heartShard: storedHeartShard,
       rivetsQuenched: Boolean(parsed.rivetsQuenched),
       handShard: storedHandShard,
+      astrolabeAligned: Boolean(parsed.astrolabeAligned),
+      brainShard: storedBrainShard,
     };
   } catch {
     return { ...DEFAULT_QUEST_STATE, calmLights: reduced };
@@ -150,6 +161,17 @@ export async function mintHandShardIII(): Promise<string> {
   }
   const seal = (await unbrokenSha256('unbroken-hand-v1:la:' + p)).slice(0, 8);
   return `HND3-${p.toUpperCase()}-${seal.toUpperCase()}`;
+}
+
+export async function mintBrainShardIII(): Promise<string> {
+  const randomBytes = new Uint8Array(4);
+  crypto.getRandomValues(randomBytes);
+  let p = '';
+  for (let i = 0; i < 4; i++) {
+    p += SHARD_ALPHABET[randomBytes[i] % SHARD_ALPHABET.length];
+  }
+  const seal = (await unbrokenSha256('unbroken-brain-v1:la:' + p)).slice(0, 8);
+  return `BRN3-${p.toUpperCase()}-${seal.toUpperCase()}`;
 }
 
 export function normalizeShardInput(raw: string): string {

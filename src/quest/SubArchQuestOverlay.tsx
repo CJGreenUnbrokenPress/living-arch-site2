@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { boilerSoundscape } from './boilerSoundscape';
+import { BrainChamberExperience } from './BrainChamberExperience';
 import { HandChamberExperience } from './HandChamberExperience';
 import { HeartChamberExperience } from './HeartChamberExperience';
 import { KeystoneSlideBox } from './KeystoneSlideBox';
@@ -353,6 +354,7 @@ export const SubArchQuestOverlay: React.FC = () => {
   const [duckBobbing, setDuckBobbing] = useState<boolean>(false);
   const [heartChamberOpen, setHeartChamberOpen] = useState<boolean>(false);
   const [handChamberOpen, setHandChamberOpen] = useState<boolean>(false);
+  const [brainChamberOpen, setBrainChamberOpen] = useState<boolean>(false);
 
   const [activePortalId, setActivePortalId] = useState<WorldEngineId | null>(null);
   const [shardInput, setShardInput] = useState<string>('');
@@ -409,6 +411,8 @@ export const SubArchQuestOverlay: React.FC = () => {
         setHeartChamberOpen(false);
       } else if (handChamberOpen) {
         setHandChamberOpen(false);
+      } else if (brainChamberOpen) {
+        setBrainChamberOpen(false);
       } else if (activePortalId) {
         setActivePortalId(null);
         setShardError(null);
@@ -421,7 +425,7 @@ export const SubArchQuestOverlay: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown, { capture: true });
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
-  }, [viewMode, heartChamberOpen, handChamberOpen, activePortalId, ledgerOpen]);
+  }, [viewMode, heartChamberOpen, handChamberOpen, brainChamberOpen, activePortalId, ledgerOpen]);
 
   const handleSetLang = (lang: QuestLang) => {
     persistState((prev) => ({ ...prev, lang }));
@@ -445,6 +449,7 @@ export const SubArchQuestOverlay: React.FC = () => {
   const handlePlayNow = () => {
     setHeartChamberOpen(false);
     setHandChamberOpen(false);
+    setBrainChamberOpen(false);
     setActivePortalId(null);
     setLedgerOpen(false);
     setViewMode('CLOSED');
@@ -497,6 +502,14 @@ export const SubArchQuestOverlay: React.FC = () => {
         setSoundEnabled(false);
       }
       setHandChamberOpen(true);
+      return;
+    }
+    if (id === 'brain') {
+      if (boilerSoundscape.isRunning()) {
+        boilerSoundscape.stop();
+        setSoundEnabled(false);
+      }
+      setBrainChamberOpen(true);
       return;
     }
     setActivePortalId(id);
@@ -987,13 +1000,11 @@ export const SubArchQuestOverlay: React.FC = () => {
                               <Lock className="w-3.5 h-3.5" />
                             )}
                             <span>
-                              {(engineId === 'heart' || engineId === 'hand') && isUnlocked
+                              {isUnlocked
                                 ? questState.lang === 'es'
                                   ? 'COMPLETADO'
                                   : 'CLEARED'
-                                : isUnlocked
-                                  ? info.unsealedStatus
-                                  : info.sealedStatus}
+                                : info.sealedStatus}
                             </span>
                           </span>
                         </div>
@@ -1013,13 +1024,11 @@ export const SubArchQuestOverlay: React.FC = () => {
                       </div>
 
                       <div className="pt-3 border-t border-stone-800/80 text-center text-xs font-semibold text-stone-200 group-hover:text-amber-200">
-                        {(engineId === 'heart' || engineId === 'hand') && isUnlocked
+                        {isUnlocked
                           ? questState.lang === 'es'
                             ? 'CLEARED · Ver Relicario'
                             : 'CLEARED · Open Reliquary'
-                          : isUnlocked
-                            ? info.unsealedStatus
-                            : copy.portalInspectAction}{' '}
+                          : copy.portalInspectAction}{' '}
                         →
                       </div>
                     </button>
@@ -1263,6 +1272,18 @@ export const SubArchQuestOverlay: React.FC = () => {
           onToggleCalmLights={handleToggleCalmLights}
           onPersistState={persistState}
           onBackToBoiler={() => setHandChamberOpen(false)}
+          onReturnToGame={handlePlayNow}
+        />
+      )}
+
+      {/* Brain Chamber III ("The Navigator's Astrolabe & Socratic World-Engine") + Two-Door Detour */}
+      {brainChamberOpen && (
+        <BrainChamberExperience
+          questState={questState}
+          onSetLang={handleSetLang}
+          onToggleCalmLights={handleToggleCalmLights}
+          onPersistState={persistState}
+          onBackToBoiler={() => setBrainChamberOpen(false)}
           onReturnToGame={handlePlayNow}
         />
       )}

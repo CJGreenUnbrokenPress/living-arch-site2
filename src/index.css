@@ -186,6 +186,21 @@
   }
 }
 
+@keyframes star-prism-drift {
+  0% {
+    transform: translate3d(-10px, -6px, 0) rotate(0deg);
+    opacity: 0.32;
+  }
+  50% {
+    transform: translate3d(12px, 8px, 0) rotate(180deg);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-10px, -6px, 0) rotate(360deg);
+    opacity: 0.32;
+  }
+}
+
 .animate-kintsugi-breathe {
   animation: kintsugi-breathe-06hz 1.667s ease-in-out infinite;
 }
@@ -217,6 +232,12 @@
   animation-delay: -0.909s;
 }
 
+.animate-star-prism-drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-prism-drift 16s ease-in-out infinite;
+}
+
 .quest-calm-lights .animate-kintsugi-breathe,
 .quest-calm-lights .animate-kintsugi-breathe-offset,
 .quest-calm-lights .animate-kintsugi-heart-065hz,
@@ -227,7 +248,8 @@
   opacity: 0.4 !important;
 }
 
-.quest-calm-lights .animate-hearth-ember {
+.quest-calm-lights .animate-hearth-ember,
+.quest-calm-lights .animate-star-prism-drift {
   animation: none !important;
   opacity: 0.3 !important;
 }
@@ -247,7 +269,8 @@
   .animate-kintsugi-heart-065hz-offset,
   .animate-hearth-ember,
   .animate-patrol-crimson-055hz,
-  .animate-patrol-cobalt-055hz {
+  .animate-patrol-cobalt-055hz,
+  .animate-star-prism-drift {
     animation: none !important;
   }
 }
