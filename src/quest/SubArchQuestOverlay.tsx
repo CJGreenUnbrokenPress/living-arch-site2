@@ -23,6 +23,8 @@ import {
   X,
 } from 'lucide-react';
 import { boilerSoundscape } from './boilerSoundscape';
+import { HandChamberExperience } from './HandChamberExperience';
+import { HeartChamberExperience } from './HeartChamberExperience';
 import { KeystoneSlideBox } from './KeystoneSlideBox';
 import { MetropolisMonitor } from './MetropolisMonitor';
 import {
@@ -349,6 +351,8 @@ export const SubArchQuestOverlay: React.FC = () => {
   const [ledgerOpen, setLedgerOpen] = useState<boolean>(false);
   const [duckToast, setDuckToast] = useState<string | null>(null);
   const [duckBobbing, setDuckBobbing] = useState<boolean>(false);
+  const [heartChamberOpen, setHeartChamberOpen] = useState<boolean>(false);
+  const [handChamberOpen, setHandChamberOpen] = useState<boolean>(false);
 
   const [activePortalId, setActivePortalId] = useState<WorldEngineId | null>(null);
   const [shardInput, setShardInput] = useState<string>('');
@@ -401,7 +405,11 @@ export const SubArchQuestOverlay: React.FC = () => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
       e.stopPropagation();
-      if (activePortalId) {
+      if (heartChamberOpen) {
+        setHeartChamberOpen(false);
+      } else if (handChamberOpen) {
+        setHandChamberOpen(false);
+      } else if (activePortalId) {
         setActivePortalId(null);
         setShardError(null);
         setShardVerifiedNow(false);
@@ -413,7 +421,7 @@ export const SubArchQuestOverlay: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown, { capture: true });
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
-  }, [viewMode, activePortalId, ledgerOpen]);
+  }, [viewMode, heartChamberOpen, handChamberOpen, activePortalId, ledgerOpen]);
 
   const handleSetLang = (lang: QuestLang) => {
     persistState((prev) => ({ ...prev, lang }));
@@ -435,6 +443,8 @@ export const SubArchQuestOverlay: React.FC = () => {
 
   // Immediate <5ms synchronous dismissal into core Living Arch gameplay
   const handlePlayNow = () => {
+    setHeartChamberOpen(false);
+    setHandChamberOpen(false);
     setActivePortalId(null);
     setLedgerOpen(false);
     setViewMode('CLOSED');
@@ -473,6 +483,22 @@ export const SubArchQuestOverlay: React.FC = () => {
   };
 
   const handleOpenPortal = (id: WorldEngineId) => {
+    if (id === 'heart') {
+      if (boilerSoundscape.isRunning()) {
+        boilerSoundscape.stop();
+        setSoundEnabled(false);
+      }
+      setHeartChamberOpen(true);
+      return;
+    }
+    if (id === 'hand') {
+      if (boilerSoundscape.isRunning()) {
+        boilerSoundscape.stop();
+        setSoundEnabled(false);
+      }
+      setHandChamberOpen(true);
+      return;
+    }
     setActivePortalId(id);
     setShardInput('');
     setShardError(null);
@@ -558,13 +584,14 @@ export const SubArchQuestOverlay: React.FC = () => {
   );
 
   // =========================================================================
-  // PART A: FORGED THRESHOLD CURTAIN
+  // PART A: FORGED THRESHOLD CURTAIN (ENGLISH ONLY)
   // =========================================================================
   if (viewMode === 'CURTAIN') {
+    const curtainCopy = QUEST_COPY.en;
     const sockets: Array<{ id: WorldEngineId; icon: string; label: string }> = [
-      { id: 'heart', icon: '❤', label: copy.socketHeart },
-      { id: 'hand', icon: '🛠', label: copy.socketHand },
-      { id: 'brain', icon: '🧠', label: copy.socketBrain },
+      { id: 'heart', icon: '❤', label: curtainCopy.socketHeart },
+      { id: 'hand', icon: '🛠', label: curtainCopy.socketHand },
+      { id: 'brain', icon: '🧠', label: curtainCopy.socketBrain },
     ];
 
     return (
@@ -574,13 +601,15 @@ export const SubArchQuestOverlay: React.FC = () => {
         }`}
         role="dialog"
         aria-modal="true"
-        aria-label={copy.curtainHeroTitle}
+        aria-label={curtainCopy.curtainHeroTitle}
       >
         <KintsugiVeinsBackdrop variant="curtain" />
 
         {/* Quiet Top Utility Bar */}
         <div className="relative z-10 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 shrink-0">
-          <span className="text-xs font-mono text-stone-400 truncate">{copy.curtainKicker}</span>
+          <span className="text-xs font-mono text-stone-400 truncate">
+            {curtainCopy.curtainKicker}
+          </span>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -591,9 +620,8 @@ export const SubArchQuestOverlay: React.FC = () => {
                   : 'bg-[#15161c] border-stone-700 text-stone-300 hover:text-white'
               }`}
             >
-              🌙 {questState.calmLights ? copy.calmLightsOn : copy.calmLightsOff}
+              🌙 {questState.calmLights ? curtainCopy.calmLightsOn : curtainCopy.calmLightsOff}
             </button>
-            {langSwitcher}
           </div>
         </div>
 
@@ -629,17 +657,17 @@ export const SubArchQuestOverlay: React.FC = () => {
 
             <div className="space-y-2.5">
               <p className="text-xs font-mono text-[#e5c158] tracking-wide">
-                {copy.brandSubtitle}
+                {curtainCopy.brandSubtitle}
               </p>
               <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-amber-50">
-                {copy.curtainHeroTitle}
+                {curtainCopy.curtainHeroTitle}
               </h1>
               <p className="text-sm sm:text-base text-stone-300 max-w-2xl mx-auto leading-relaxed">
-                {copy.curtainHeroSubtitle}
+                {curtainCopy.curtainHeroSubtitle}
               </p>
             </div>
 
-            {/* Giant Dominant PLAY NOW / JUGAR AHORA Button */}
+            {/* Giant Dominant PLAY NOW Button */}
             <div className="pt-2 space-y-2.5">
               <button
                 type="button"
@@ -647,9 +675,9 @@ export const SubArchQuestOverlay: React.FC = () => {
                 className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 text-base sm:text-lg font-display font-bold tracking-wide text-stone-950 bg-gradient-to-b from-[#f3d16b] via-[#e5c158] to-[#c99728] hover:from-[#fde082] hover:to-[#d9a430] rounded-xl shadow-[0_12px_36px_rgba(229,193,88,0.34)] transition-transform duration-150 hover:scale-[1.01] active:scale-[0.99] cursor-pointer inline-flex items-center justify-center gap-3 focus-visible:outline-2 focus-visible:outline-amber-200"
               >
                 <Play className="w-5 h-5 fill-stone-950 shrink-0" />
-                <span>{copy.curtainPlayButton}</span>
+                <span>{curtainCopy.curtainPlayButton}</span>
               </button>
-              <p className="text-xs text-stone-400">{copy.curtainPlaySubnote}</p>
+              <p className="text-xs text-stone-400">{curtainCopy.curtainPlaySubnote}</p>
             </div>
           </section>
 
@@ -661,7 +689,7 @@ export const SubArchQuestOverlay: React.FC = () => {
               className="w-full px-5 py-3 text-xs sm:text-sm font-semibold text-amber-100 bg-[#221a12] hover:bg-[#2d2115] border border-amber-700/75 hover:border-[#e5c158] rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-amber-300"
             >
               <Flame className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>{copy.curtainDescendButton}</span>
+              <span>{curtainCopy.curtainDescendButton}</span>
             </button>
 
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-mono text-stone-300">
@@ -675,7 +703,7 @@ export const SubArchQuestOverlay: React.FC = () => {
                     }`}
                   >
                     <span>
-                      [ {s.icon} {s.label} · {isOpen ? copy.socketOpen : copy.socketSealed} ]
+                      [ {s.icon} {s.label} · {isOpen ? curtainCopy.socketOpen : curtainCopy.socketSealed} ]
                     </span>
                   </span>
                 );
@@ -689,7 +717,7 @@ export const SubArchQuestOverlay: React.FC = () => {
                 rel="noopener noreferrer"
                 className="text-xs text-amber-300/90 hover:text-amber-200 underline decoration-amber-700/60 underline-offset-4 inline-flex items-center gap-1.5"
               >
-                <span>{copy.curtainSanctumLink}</span>
+                <span>{curtainCopy.curtainSanctumLink}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -958,7 +986,15 @@ export const SubArchQuestOverlay: React.FC = () => {
                             ) : (
                               <Lock className="w-3.5 h-3.5" />
                             )}
-                            <span>{isUnlocked ? info.unsealedStatus : info.sealedStatus}</span>
+                            <span>
+                              {(engineId === 'heart' || engineId === 'hand') && isUnlocked
+                                ? questState.lang === 'es'
+                                  ? 'COMPLETADO'
+                                  : 'CLEARED'
+                                : isUnlocked
+                                  ? info.unsealedStatus
+                                  : info.sealedStatus}
+                            </span>
                           </span>
                         </div>
 
@@ -977,7 +1013,14 @@ export const SubArchQuestOverlay: React.FC = () => {
                       </div>
 
                       <div className="pt-3 border-t border-stone-800/80 text-center text-xs font-semibold text-stone-200 group-hover:text-amber-200">
-                        {isUnlocked ? info.unsealedStatus : copy.portalInspectAction} →
+                        {(engineId === 'heart' || engineId === 'hand') && isUnlocked
+                          ? questState.lang === 'es'
+                            ? 'CLEARED · Ver Relicario'
+                            : 'CLEARED · Open Reliquary'
+                          : isUnlocked
+                            ? info.unsealedStatus
+                            : copy.portalInspectAction}{' '}
+                        →
                       </div>
                     </button>
                   );
@@ -1198,6 +1241,30 @@ export const SubArchQuestOverlay: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Heart Chamber III ("The Kintsugi Hearth & Ceiling-Holders' Vigil") + Two-Door Detour */}
+      {heartChamberOpen && (
+        <HeartChamberExperience
+          questState={questState}
+          onSetLang={handleSetLang}
+          onToggleCalmLights={handleToggleCalmLights}
+          onPersistState={persistState}
+          onBackToBoiler={() => setHeartChamberOpen(false)}
+          onReturnToGame={handlePlayNow}
+        />
+      )}
+
+      {/* Hand Chamber III ("Thunder's Anvil Forge & The Ceiling-Holders' Buttress") + Two-Door Detour */}
+      {handChamberOpen && (
+        <HandChamberExperience
+          questState={questState}
+          onSetLang={handleSetLang}
+          onToggleCalmLights={handleToggleCalmLights}
+          onPersistState={persistState}
+          onBackToBoiler={() => setHandChamberOpen(false)}
+          onReturnToGame={handlePlayNow}
+        />
       )}
     </div>
   );

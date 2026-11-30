@@ -28,6 +28,10 @@ export interface SubArchQuestState {
   unlockedEngines: Record<WorldEngineId, boolean>;
   duckClicks: number;
   ledgerInspected: boolean;
+  hearthTended: boolean;
+  heartShard: string | null;
+  rivetsQuenched: boolean;
+  handShard: string | null;
 }
 
 export const DEFAULT_QUEST_STATE: SubArchQuestState = {
@@ -41,6 +45,10 @@ export const DEFAULT_QUEST_STATE: SubArchQuestState = {
   },
   duckClicks: 0,
   ledgerInspected: false,
+  hearthTended: false,
+  heartShard: null,
+  rivetsQuenched: false,
+  handShard: null,
 };
 
 export function shouldBypassThresholdCurtain(): boolean {
@@ -72,13 +80,21 @@ export function loadSubArchQuestState(): SubArchQuestState {
     }
     const parsed = JSON.parse(raw) as Partial<SubArchQuestState>;
     const engines = parsed.unlockedEngines;
+    const storedHeartShard =
+      typeof parsed.heartShard === 'string' && /^HRT3-[A-Z0-9]{4}-[A-F0-9]{8}$/.test(parsed.heartShard)
+        ? parsed.heartShard
+        : null;
+    const storedHandShard =
+      typeof parsed.handShard === 'string' && /^HND3-[A-Z0-9]{4}-[A-F0-9]{8}$/.test(parsed.handShard)
+        ? parsed.handShard
+        : null;
     return {
       lang: parsed.lang === 'es' ? 'es' : 'en',
       calmLights: typeof parsed.calmLights === 'boolean' ? parsed.calmLights : reduced,
       slideSolved: Boolean(parsed.slideSolved),
       unlockedEngines: {
-        heart: Boolean(engines?.heart),
-        hand: Boolean(engines?.hand),
+        heart: Boolean(engines?.heart) || Boolean(storedHeartShard),
+        hand: Boolean(engines?.hand) || Boolean(storedHandShard),
         brain: Boolean(engines?.brain),
       },
       duckClicks:
@@ -86,6 +102,10 @@ export function loadSubArchQuestState(): SubArchQuestState {
           ? Math.floor(parsed.duckClicks)
           : 0,
       ledgerInspected: Boolean(parsed.ledgerInspected),
+      hearthTended: Boolean(parsed.hearthTended),
+      heartShard: storedHeartShard,
+      rivetsQuenched: Boolean(parsed.rivetsQuenched),
+      handShard: storedHandShard,
     };
   } catch {
     return { ...DEFAULT_QUEST_STATE, calmLights: reduced };
@@ -100,16 +120,44 @@ export function saveSubArchQuestState(state: SubArchQuestState): void {
   }
 }
 
+export async function unbrokenSha256(str: string): Promise<string> {
+  const buf = new TextEncoder().encode(str.trim().toLowerCase());
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+const SHARD_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+export async function mintHeartShardIII(): Promise<string> {
+  const randomBytes = new Uint8Array(4);
+  crypto.getRandomValues(randomBytes);
+  let p = '';
+  for (let i = 0; i < 4; i++) {
+    p += SHARD_ALPHABET[randomBytes[i] % SHARD_ALPHABET.length];
+  }
+  const seal = (await unbrokenSha256('unbroken-heart-v1:la:' + p)).slice(0, 8);
+  return `HRT3-${p.toUpperCase()}-${seal.toUpperCase()}`;
+}
+
+export async function mintHandShardIII(): Promise<string> {
+  const randomBytes = new Uint8Array(4);
+  crypto.getRandomValues(randomBytes);
+  let p = '';
+  for (let i = 0; i < 4; i++) {
+    p += SHARD_ALPHABET[randomBytes[i] % SHARD_ALPHABET.length];
+  }
+  const seal = (await unbrokenSha256('unbroken-hand-v1:la:' + p)).slice(0, 8);
+  return `HND3-${p.toUpperCase()}-${seal.toUpperCase()}`;
+}
+
 export function normalizeShardInput(raw: string): string {
   return raw.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 export async function sha256HexDigest(normalizedValue: string): Promise<string> {
-  const encoded = new TextEncoder().encode(normalizedValue);
-  const digest = await window.crypto.subtle.digest('SHA-256', encoded);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+  return unbrokenSha256(normalizedValue);
 }
 
 export async function verifyWorldEngineShard(
@@ -208,7 +256,7 @@ export const QUEST_COPY: Record<QuestLang, QuestCopyBundle> = {
     curtainHeroTitle: 'THE LIVING ARCH',
     curtainHeroSubtitle:
       'Command the granite frontlines across 12 seasonal turns—or descend beneath the keystone into the Sub-Arch Boiler Vestibule.',
-    curtainPlayButton: 'PLAY NOW / JUGAR AHORA — THE LIVING ARCH',
+    curtainPlayButton: 'PLAY NOW — THE LIVING ARCH',
     curtainPlaySubnote: 'Instant entry · Zero loading delay · Press Esc anytime',
     curtainDescendButton: 'DESCEND TO THE SUB-ARCH BOILER ROOM (THE THREE ENGINES QUEST)',
     curtainSanctumLink: 'Visit the Unbroken Press Sanctum',

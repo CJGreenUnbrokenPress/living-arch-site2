@@ -149,6 +149,43 @@
   }
 }
 
+@keyframes kintsugi-heart-065hz {
+  0%,
+  100% {
+    opacity: 0.36;
+  }
+  50% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes hearth-ember-rise {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.78;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(6px, -64px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes patrol-sweep-055hz {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
 .animate-kintsugi-breathe {
   animation: kintsugi-breathe-06hz 1.667s ease-in-out infinite;
 }
@@ -158,10 +195,41 @@
   animation-delay: -0.833s;
 }
 
+.animate-kintsugi-heart-065hz {
+  animation: kintsugi-heart-065hz 1.538s ease-in-out infinite;
+}
+
+.animate-kintsugi-heart-065hz-offset {
+  animation: kintsugi-heart-065hz 1.538s ease-in-out infinite;
+  animation-delay: -0.769s;
+}
+
+.animate-hearth-ember {
+  animation: hearth-ember-rise 4.6s ease-in-out infinite;
+}
+
+.animate-patrol-crimson-055hz {
+  animation: patrol-sweep-055hz 1.818s ease-in-out infinite;
+}
+
+.animate-patrol-cobalt-055hz {
+  animation: patrol-sweep-055hz 1.818s ease-in-out infinite;
+  animation-delay: -0.909s;
+}
+
 .quest-calm-lights .animate-kintsugi-breathe,
-.quest-calm-lights .animate-kintsugi-breathe-offset {
+.quest-calm-lights .animate-kintsugi-breathe-offset,
+.quest-calm-lights .animate-kintsugi-heart-065hz,
+.quest-calm-lights .animate-kintsugi-heart-065hz-offset,
+.quest-calm-lights .animate-patrol-crimson-055hz,
+.quest-calm-lights .animate-patrol-cobalt-055hz {
   animation: none !important;
-  opacity: 0.42 !important;
+  opacity: 0.4 !important;
+}
+
+.quest-calm-lights .animate-hearth-ember {
+  animation: none !important;
+  opacity: 0.3 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -174,7 +242,12 @@
   .animate-attack-step-4,
   .animate-impact-shake,
   .animate-kintsugi-breathe,
-  .animate-kintsugi-breathe-offset {
+  .animate-kintsugi-breathe-offset,
+  .animate-kintsugi-heart-065hz,
+  .animate-kintsugi-heart-065hz-offset,
+  .animate-hearth-ember,
+  .animate-patrol-crimson-055hz,
+  .animate-patrol-cobalt-055hz {
     animation: none !important;
   }
 }
