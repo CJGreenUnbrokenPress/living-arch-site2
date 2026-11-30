@@ -139,6 +139,31 @@
   animation: impact-shake 160ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
+@keyframes kintsugi-breathe-06hz {
+  0%,
+  100% {
+    opacity: 0.34;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+.animate-kintsugi-breathe {
+  animation: kintsugi-breathe-06hz 1.667s ease-in-out infinite;
+}
+
+.animate-kintsugi-breathe-offset {
+  animation: kintsugi-breathe-06hz 1.667s ease-in-out infinite;
+  animation-delay: -0.833s;
+}
+
+.quest-calm-lights .animate-kintsugi-breathe,
+.quest-calm-lights .animate-kintsugi-breathe-offset {
+  animation: none !important;
+  opacity: 0.42 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-engine-ring,
   .animate-tunnel-flow,
@@ -147,7 +172,9 @@
   .animate-attack-step-2,
   .animate-attack-step-3,
   .animate-attack-step-4,
-  .animate-impact-shake {
+  .animate-impact-shake,
+  .animate-kintsugi-breathe,
+  .animate-kintsugi-breathe-offset {
     animation: none !important;
   }
 }
