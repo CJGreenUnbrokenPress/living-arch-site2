@@ -234,7 +234,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-amber-50 drop-shadow-[0_4px_24px_rgba(217,119,6,0.22)] text-balance">
               {BRAND_CONFIG.gameTitle}
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
+            <p className="font-serif text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto">
               Beneath a fracturing granite sky, two rival covenants contest the three ancient World
               Engines. Rule from fortified bastions by Heavy Silver Tithe, or bind the Free Crews
               into a Living Arch that grounds every blow into the bedrock.
@@ -337,7 +337,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </span>
                 </div>
 
-                <blockquote className="text-sm italic text-amber-100/90 py-1">
+                <blockquote className="font-serif text-base italic text-amber-100/95 py-1">
                   &ldquo;Authority Must Be Heavy to Be Safe.&rdquo;
                 </blockquote>
 
@@ -401,7 +401,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </span>
                 </div>
 
-                <blockquote className="text-sm italic text-red-100/90 py-1">
+                <blockquote className="font-serif text-base italic text-red-100/95 py-1">
                   &ldquo;Lords Build Thrones. We Hold the Ceiling. No Living Being Is Rubble for
                   Another.&rdquo;
                 </blockquote>

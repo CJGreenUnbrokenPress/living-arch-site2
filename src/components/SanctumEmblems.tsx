@@ -328,6 +328,7 @@ export const SanctumArchDoorway: React.FC<{
           strokeLinecap="round"
           strokeLinejoin="round"
           opacity={unlocked ? 0.95 : dormant ? 0.35 : 0.78}
+          className="sanctum-door-runes"
         >
           {/* Left Arch Runes */}
           <path d="M35 80 L40 73 L44 80 M47 64 L52 57 L55 62 M60 51 L65 45" />
@@ -374,9 +375,43 @@ export const SanctumArchDoorway: React.FC<{
           y1="43"
           x2="90"
           y2="210"
-          stroke={unlocked ? token.glowHex : '#0B0D13'}
-          strokeWidth={unlocked ? '2.2' : '2.6'}
+          stroke="#0B0D13"
+          strokeWidth="3.2"
         />
+        {/* Hover-Illuminated Center Door Seam Crack (ignites on doorway hover or unlock) */}
+        <g
+          className={`sanctum-door-seam ${unlocked ? 'sanctum-door-seam--lit' : ''}`}
+          style={{ color: token.glowHex }}
+        >
+          <line
+            x1="90"
+            y1="44"
+            x2="90"
+            y2="209"
+            stroke={token.coreHex}
+            strokeWidth="4.4"
+            strokeOpacity="0.52"
+            strokeLinecap="round"
+          />
+          <line
+            x1="90"
+            y1="44"
+            x2="90"
+            y2="209"
+            stroke={token.glowHex}
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+          <line
+            x1="90"
+            y1="48"
+            x2="90"
+            y2="205"
+            stroke={token.veinHighlightHex}
+            strokeWidth="0.9"
+            strokeLinecap="round"
+          />
+        </g>
 
         {/* Branching Glowing Energy Veins Radiating from Central Medallion */}
         <g
@@ -428,23 +463,28 @@ export const SanctumArchDoorway: React.FC<{
           <circle cx="112" cy="190" r="1.5" />
         </g>
 
-        {/* Top Keystone Capstone Block */}
-        <polygon
-          points="66,6 114,6 106,46 74,46"
-          fill={`url(#${uid}-stone)`}
-          stroke={token.glowHex}
-          strokeOpacity={unlocked ? '0.95' : '0.68'}
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="72,11 108,11 102,41 78,41"
-          fill={token.deepHex}
-          fillOpacity="0.82"
-          stroke={token.coreHex}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
+        {/* Top Keystone Capstone Block (Illuminates on Hover) */}
+        <g
+          className={`sanctum-door-keystone ${unlocked ? 'sanctum-door-keystone--lit' : ''}`}
+          style={{ color: token.glowHex }}
+        >
+          <polygon
+            points="66,6 114,6 106,46 74,46"
+            fill={`url(#${uid}-stone)`}
+            stroke={token.glowHex}
+            strokeOpacity={unlocked ? '0.95' : '0.72'}
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="72,11 108,11 102,41 78,41"
+            fill={token.deepHex}
+            fillOpacity="0.86"
+            stroke={token.coreHex}
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </g>
 
         {/* Central Circular Stone-Rimmed Medallion Frame */}
         <circle
@@ -478,7 +518,7 @@ export const SanctumArchDoorway: React.FC<{
       </svg>
 
       {/* Miniature Canonical Engine Crest mounted inside the Top Keystone Capstone */}
-      <div className="pointer-events-none absolute top-[5.8%] left-1/2 -translate-x-1/2 w-[15%] aspect-square flex items-center justify-center">
+      <div className="pointer-events-none absolute top-[5.8%] left-1/2 -translate-x-1/2 w-[15%] aspect-square flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
         <SanctumEngineIcon engine={engine} className="w-full h-full" />
       </div>
 
