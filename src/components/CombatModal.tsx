@@ -275,18 +275,18 @@ export const CombatModal: React.FC<CombatModalProps> = ({
     <div
       ref={dialogRef}
       tabIndex={-1}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto outline-none"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[3px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto outline-none"
       role="dialog"
       aria-modal="true"
       aria-label="Tactical Clash"
     >
       <div
-        className={`w-full max-w-2xl bg-[#18181d] border border-stone-700 rounded-2xl shadow-2xl overflow-hidden my-auto ${
+        className={`w-full max-w-2xl surface-war-panel border border-stone-700/90 rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.8)] overflow-hidden my-auto animate-modal-pop ${
           explodingShake ? 'animate-impact-shake' : ''
         }`}
       >
         {/* Clash Header */}
-        <div className="px-5 py-4 bg-[#141417] border-b border-stone-800 flex items-center justify-between gap-4">
+        <div className="px-5 py-4 bg-gradient-to-r from-[#121217] via-[#191614] to-[#121217] border-b border-stone-800 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <Swords className="w-5 h-5 text-[#d97706] shrink-0" />
             <div>
@@ -422,7 +422,7 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                   type="button"
                   onClick={() => onAdjustCommitment(-1)}
                   disabled={combat.committedTroops <= 1}
-                  className="px-3.5 py-2 rounded-lg bg-[#26262d] hover:bg-stone-700 disabled:opacity-40 font-mono text-sm whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-2 rounded-lg btn-forged-slate border border-stone-700 disabled:opacity-40 font-mono text-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   -1 {gamepadConnected ? '[LB]' : ''}
                 </button>
@@ -433,13 +433,13 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                   max={maxCommit}
                   value={combat.committedTroops}
                   onChange={(e) => onSetCommitment(Number(e.target.value))}
-                  className="flex-1 accent-[#d97706] cursor-pointer"
+                  className="flex-1 forged-slider cursor-pointer"
                 />
                 <button
                   type="button"
                   onClick={() => onAdjustCommitment(1)}
                   disabled={combat.committedTroops >= maxCommit}
-                  className="px-3.5 py-2 rounded-lg bg-[#26262d] hover:bg-stone-700 disabled:opacity-40 font-mono text-sm whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[44px] px-3.5 py-2 rounded-lg btn-forged-slate border border-stone-700 disabled:opacity-40 font-mono text-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   +1 {gamepadConnected ? '[RB]' : ''}
                 </button>
@@ -462,14 +462,14 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                 <button
                   type="button"
                   onClick={onRetreatOrClose}
-                  className="px-4 py-2.5 text-sm font-medium text-slate-300 bg-[#26262d] hover:bg-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 text-sm font-medium text-slate-300 btn-forged-slate border border-stone-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Cancel {gamepadConnected ? '[B]' : '[Esc]'}
                 </button>
                 <button
                   type="button"
                   onClick={onConfirmCommitment}
-                  className="px-5 py-2.5 text-sm font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 text-sm font-semibold text-stone-950 btn-forged-gold rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Lock Vanguard {gamepadConnected ? '[A]' : '[Space]'}
                 </button>
@@ -502,12 +502,12 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                       type="button"
                       disabled={unaffordable}
                       onClick={() => onSelectStance(st.id)}
-                      className={`w-full h-full p-4 rounded-xl border text-left transition-all flex flex-col justify-between gap-2.5 select-none ${
+                      className={`tactile-card w-full h-full p-4 rounded-xl border text-left flex flex-col justify-between gap-2.5 select-none ${
                         unaffordable
                           ? 'opacity-40 cursor-not-allowed bg-[#141417] border-stone-800'
                           : selected
-                            ? 'bg-[#282218] border-[#d97706] shadow-md cursor-pointer'
-                            : 'bg-[#141417] border-stone-800 hover:border-stone-600 cursor-pointer'
+                            ? 'bg-gradient-to-b from-[#2f2617] to-[#1e1913] border-[#e5c158] shadow-[0_8px_24px_rgba(217,119,6,0.22)] cursor-pointer'
+                            : 'bg-[#14151b] border-stone-800 hover:border-stone-600 cursor-pointer'
                       }`}
                     >
                       <div className="space-y-1 pointer-events-none">
@@ -536,7 +536,7 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                   <button
                     type="button"
                     onClick={onRetreatOrClose}
-                    className="px-4 py-2.5 text-sm font-medium text-slate-300 bg-[#26262d] hover:bg-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[44px] px-4 py-2.5 text-sm font-medium text-slate-300 btn-forged-slate border border-stone-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Retreat {gamepadConnected ? '[B]' : '[Esc]'}
                   </button>
@@ -550,7 +550,7 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                   type="button"
                   disabled={!combat.selectedStance}
                   onClick={onRollRound}
-                  className="px-6 py-2.5 text-sm font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[44px] px-6 py-2.5 text-sm font-semibold text-stone-950 btn-forged-gold disabled:opacity-40 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Roll Clash Dice {gamepadConnected ? '[A]' : '[Space]'}
                 </button>
@@ -722,14 +722,14 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                         <button
                           type="button"
                           onClick={onRetreatOrClose}
-                          className="px-4 py-2 text-sm font-medium text-slate-300 bg-[#26262d] hover:bg-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 text-sm font-medium text-slate-300 btn-forged-slate border border-stone-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           Retreat {gamepadConnected ? '[B]' : '[Esc]'}
                         </button>
                         <button
                           type="button"
                           onClick={onChangeStanceNextRound}
-                          className="px-3.5 py-2 text-sm font-medium text-slate-200 bg-[#26262d] hover:bg-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="min-h-[44px] px-3.5 py-2 text-sm font-medium text-slate-200 btn-forged-slate border border-stone-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           Change Stance [1-3]
                         </button>
@@ -739,14 +739,14 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                         <button
                           type="button"
                           onClick={onBlitz}
-                          className="px-4 py-2 text-sm font-semibold text-amber-200 bg-amber-950/70 hover:bg-amber-900/80 border border-amber-700/70 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="min-h-[44px] px-4 py-2 text-sm font-semibold text-amber-200 bg-amber-950/75 hover:bg-amber-900/85 border border-amber-700/80 rounded-lg transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           Blitz [B]
                         </button>
                         <button
                           type="button"
                           onClick={onRollRound}
-                          className="px-5 py-2 text-sm font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="min-h-[44px] px-5 py-2 text-sm font-semibold text-stone-950 btn-forged-gold rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           Roll Again {gamepadConnected ? '[A]' : '[Space]'}
                         </button>
@@ -759,14 +759,14 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                       <button
                         type="button"
                         onClick={onChangeStanceNextRound}
-                        className="px-4 py-2 text-sm font-medium text-slate-200 bg-[#26262d] hover:bg-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="min-h-[44px] px-4 py-2 text-sm font-medium text-slate-200 btn-forged-slate border border-stone-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Pick Defense Stance [1-3]
                       </button>
                       <button
                         type="button"
                         onClick={onRollRound}
-                        className="px-5 py-2 text-sm font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="min-h-[44px] px-5 py-2 text-sm font-semibold text-stone-950 btn-forged-gold rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Defend Next Volley {gamepadConnected ? '[A]' : '[Space]'}
                       </button>
@@ -778,7 +778,7 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                       <button
                         type="button"
                         onClick={onRetreatOrClose}
-                        className="px-6 py-2.5 text-sm font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="min-h-[44px] px-6 py-2.5 text-sm font-semibold text-stone-950 btn-forged-gold rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Continue {gamepadConnected ? '[A]' : '[Space]'}
                       </button>

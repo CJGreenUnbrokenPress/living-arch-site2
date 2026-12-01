@@ -2191,7 +2191,7 @@ export default function App() {
   return (
     <div className="h-dvh w-full bg-[#141417] text-slate-100 flex flex-col overflow-hidden">
       {/* Compact 3-Zone Strategy HUD Header */}
-      <header className="h-12 sm:h-14 px-3 sm:px-6 bg-[#141417] border-b border-stone-800 flex items-center justify-between gap-3 sm:gap-6 shrink-0 z-20">
+      <header className="h-12 sm:h-14 px-3 sm:px-6 bg-gradient-to-b from-[#1a1b22] to-[#121318] border-b border-amber-500/20 shadow-[0_6px_24px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3 sm:gap-6 shrink-0 z-20">
         {/* Zone 1: Compact Unbroken Press Crest + Faction Emblem + Brand Short Title */}
         <div className="flex items-center gap-2 shrink-0">
           <UnbrokenPressLogo variant="compact" />

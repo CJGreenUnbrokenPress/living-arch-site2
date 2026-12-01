@@ -508,7 +508,7 @@ export const ThreeDoorsGate: React.FC = () => {
     <>
       {/* Compact Horizontal Three Doors Gate Bar */}
       <div
-        className="w-full max-w-4xl mx-auto rounded-xl bg-[#16171d]/95 border border-stone-700/85 p-3.5 sm:p-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)] space-y-3"
+        className="surface-war-panel w-full max-w-4xl mx-auto rounded-xl p-3.5 sm:p-4 space-y-3"
         aria-label="The Three Doors World Engine Gate"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-800/90">
@@ -539,11 +539,11 @@ export const ThreeDoorsGate: React.FC = () => {
                 key={door.id}
                 type="button"
                 onClick={() => openDoor(door.id)}
-                className={`group relative text-left p-3 rounded-lg bg-gradient-to-br ${door.accentBg} border transition-all duration-150 cursor-pointer select-none flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                className={`tactile-card group relative text-left p-3 min-h-[72px] rounded-lg bg-gradient-to-br ${door.accentBg} border transition-all duration-150 cursor-pointer select-none flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-amber-400 ${
                   isUnlocked
-                    ? 'border-[#e5c158]/80 shadow-[0_0_22px_rgba(229,193,88,0.16)]'
+                    ? 'border-[#e5c158]/80 shadow-[0_0_24px_rgba(229,193,88,0.2)]'
                     : configured
-                      ? `border-amber-700/70 ${door.accentBorder}`
+                      ? `border-amber-700/75 shadow-[inset_0_1px_0_rgba(251,191,36,0.14)] ${door.accentBorder}`
                       : 'border-stone-800 hover:border-stone-600 opacity-85 hover:opacity-100'
                 }`}
               >
@@ -608,7 +608,7 @@ export const ThreeDoorsGate: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-lg bg-[#16181f] border border-stone-700 rounded-2xl shadow-2xl overflow-hidden my-auto ${
+            className={`surface-war-panel animate-modal-pop w-full max-w-lg rounded-2xl overflow-hidden my-auto ${
               shakeModal ? 'animate-impact-shake' : ''
             }`}
           >
@@ -703,7 +703,7 @@ export const ThreeDoorsGate: React.FC = () => {
                         }
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full px-4 py-2.5 text-sm font-semibold text-stone-950 bg-[#e5c158] hover:bg-amber-300 rounded-lg transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                        className="btn-forged-gold w-full min-h-[44px] px-4 py-2.5 text-sm font-bold rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap"
                       >
                         <Unlock className="w-4 h-4 shrink-0" />
                         <span>Proceed Through {activeDoor.modalHeader}</span>
@@ -738,7 +738,7 @@ export const ThreeDoorsGate: React.FC = () => {
                       />
                       <button
                         type="submit"
-                        className="px-5 py-2.5 text-sm font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5"
+                        className="btn-forged-gold min-h-[44px] px-5 py-2.5 text-sm font-bold rounded-lg whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5"
                       >
                         <KeyRound className="w-4 h-4" />
                         <span>Unlock Gate</span>
@@ -787,7 +787,7 @@ export const ThreeDoorsGate: React.FC = () => {
               <button
                 type="button"
                 onClick={closeModal}
-                className="px-4 py-2 text-xs sm:text-sm font-medium text-slate-200 bg-[#23252e] hover:bg-stone-700 border border-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-forged-slate min-h-[40px] px-4 py-2 text-xs sm:text-sm font-medium text-slate-200 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Close / Return to Title
               </button>

@@ -3,7 +3,7 @@
  * Created by Cameron "CJ" Green.
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyRound, LocateFixed, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { formatFactionName } from '../config/brandConfig';
 import {
@@ -13,6 +13,7 @@ import {
   isLivingArchNode,
 } from '../data/mapData';
 import { FactionId, TerritoryState, TurnPhase } from '../types/game';
+import { ForgeEmberCanvas } from './ForgeEmberCanvas';
 import { PRIMARY_GAME_FIELD_CLUE } from './ThreeDoorsGate';
 
 interface TorMapProps {
@@ -85,6 +86,12 @@ export const TorMap: React.FC<TorMapProps> = ({
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [fieldClueOpen, setFieldClueOpen] = useState<boolean>(false);
   const [fieldClueDismissed, setFieldClueDismissed] = useState<boolean>(false);
+  const [burstMap, setBurstMap] = useState<
+    Record<string, { kind: 'capture' | 'deploy'; color: string; seq: number }>
+  >({});
+  const prevTerritoriesRef = useRef<Record<string, { owner: string; troops: number }>>({});
+  const burstSeqRef = useRef<number>(0);
+
   const dragRef = useRef<{ dragging: boolean; startX: number; startY: number; origX: number; origY: number }>({
     dragging: false,
     startX: 0,
@@ -92,6 +99,68 @@ export const TorMap: React.FC<TorMapProps> = ({
     origX: 0,
     origY: 0,
   });
+
+  // Trigger snappy tactile ripple/pop juice whenever a province is captured or reinforced
+  useEffect(() => {
+    const prev = prevTerritoriesRef.current;
+    const prevKeys = Object.keys(prev);
+    const updates: Record<string, { kind: 'capture' | 'deploy'; color: string; seq: number }> = {};
+
+    if (prevKeys.length > 0) {
+      Object.values(territories).forEach((node) => {
+        const old = prev[node.id];
+        if (!old) return;
+        if (old.owner !== node.owner) {
+          burstSeqRef.current += 1;
+          updates[node.id] = {
+            kind: 'capture',
+            color:
+              node.owner === 'torag'
+                ? '#fde047'
+                : node.owner === 'kazgar'
+                  ? '#f87171'
+                  : '#94a3b8',
+            seq: burstSeqRef.current,
+          };
+        } else if (node.troops > old.troops) {
+          burstSeqRef.current += 1;
+          updates[node.id] = {
+            kind: 'deploy',
+            color:
+              node.owner === 'torag'
+                ? '#eab308'
+                : node.owner === 'kazgar'
+                  ? '#ef4444'
+                  : '#94a3b8',
+            seq: burstSeqRef.current,
+          };
+        }
+      });
+    }
+
+    const nextSnap: Record<string, { owner: string; troops: number }> = {};
+    Object.values(territories).forEach((n) => {
+      nextSnap[n.id] = { owner: n.owner, troops: n.troops };
+    });
+    prevTerritoriesRef.current = nextSnap;
+
+    const changedIds = Object.keys(updates);
+    if (changedIds.length > 0) {
+      setBurstMap((curr) => ({ ...curr, ...updates }));
+      const timer = window.setTimeout(() => {
+        setBurstMap((curr) => {
+          const cleaned = { ...curr };
+          changedIds.forEach((id) => {
+            if (cleaned[id]?.seq === updates[id].seq) {
+              delete cleaned[id];
+            }
+          });
+          return cleaned;
+        });
+      }, 820);
+      return () => window.clearTimeout(timer);
+    }
+  }, [territories]);
 
   const allNodes = Object.values(territories);
   const livingArchEdges = getLivingArchEdges(territories);
@@ -248,7 +317,7 @@ export const TorMap: React.FC<TorMapProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full bg-[#111115] overflow-hidden select-none flex items-center justify-center ${
+      className={`relative w-full h-full bg-[#0d0e12] overflow-hidden select-none flex items-center justify-center ${
         mapShaking ? 'animate-impact-shake' : ''
       }`}
       onPointerDown={onPointerDown}
@@ -256,23 +325,44 @@ export const TorMap: React.FC<TorMapProps> = ({
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerUp}
     >
+      {/* Subtle Ambient Forge Embers Beneath the Tactical Slate */}
+      <ForgeEmberCanvas density={18} className="absolute inset-0 w-full h-full opacity-55" />
+
       {/* Interactive Vector Board */}
       <div
-        className="w-full h-full flex items-center justify-center transition-transform duration-150 ease-out p-1.5 sm:p-2.5"
+        className="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-150 ease-out p-1.5 sm:p-2.5"
         style={{
           transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
         }}
       >
         <svg
           viewBox="0 0 1000 660"
-          className="w-full h-full max-h-full object-contain"
+          className="w-full h-full max-h-full object-contain drop-shadow-[0_18px_38px_rgba(0,0,0,0.65)]"
           role="img"
           aria-label="Strategic Map of the Tor: 18 Territories across 4 Regions"
         >
           <defs>
-            <radialGradient id="basaltBoardGrad" cx="50%" cy="48%" r="65%">
-              <stop offset="0%" stopColor="#1d1d24" />
-              <stop offset="100%" stopColor="#101014" />
+            <radialGradient id="basaltBoardGrad" cx="50%" cy="44%" r="68%">
+              <stop offset="0%" stopColor="#23222b" />
+              <stop offset="65%" stopColor="#14141a" />
+              <stop offset="100%" stopColor="#0c0d11" />
+            </radialGradient>
+            <linearGradient id="boardBrassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#57534e" />
+              <stop offset="50%" stopColor="#92400e" stopOpacity="0.8" />
+              <stop offset="100%" stopColor="#3f3f46" />
+            </linearGradient>
+            <radialGradient id="toragNodeGrad" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#423518" />
+              <stop offset="100%" stopColor="#1c160b" />
+            </radialGradient>
+            <radialGradient id="kazgarNodeGrad" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#451c22" />
+              <stop offset="100%" stopColor="#1f0e11" />
+            </radialGradient>
+            <radialGradient id="neutralNodeGrad" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stopColor="#2d323d" />
+              <stop offset="100%" stopColor="#16181f" />
             </radialGradient>
             <filter id="amberGlow" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -283,7 +373,7 @@ export const TorMap: React.FC<TorMapProps> = ({
             </filter>
           </defs>
 
-          {/* Board Slate Backing (expanded bottom inner padding so Southern Iron Ridge never clips) */}
+          {/* Board Slate Backing with Etched Forged Rim */}
           <rect
             x="12"
             y="12"
@@ -291,9 +381,43 @@ export const TorMap: React.FC<TorMapProps> = ({
             height="636"
             rx="16"
             fill="url(#basaltBoardGrad)"
-            stroke="#2b2b34"
-            strokeWidth="2"
+            stroke="url(#boardBrassRim)"
+            strokeWidth="2.2"
           />
+          <rect
+            x="19"
+            y="19"
+            width="962"
+            height="622"
+            rx="12"
+            fill="none"
+            stroke="#e5c158"
+            strokeOpacity="0.14"
+            strokeWidth="1"
+          />
+
+          {/* Four Brass Corner Rivets */}
+          {[
+            [29, 29],
+            [971, 29],
+            [29, 631],
+            [971, 631],
+          ].map(([rx, ry], idx) => (
+            <g key={`rivet-${idx}`} opacity="0.65">
+              <circle cx={rx} cy={ry} r="3.5" fill="#292524" stroke="#b45309" strokeWidth="1.2" />
+              <circle cx={rx - 0.8} cy={ry - 0.8} r="1" fill="#fde68a" fillOpacity="0.7" />
+            </g>
+          ))}
+
+          {/* Subtle Cartographic Compass Rose in Top-Right Margin */}
+          <g transform="translate(932, 68)" opacity="0.22" className="pointer-events-none">
+            <circle r="22" fill="none" stroke="#e5c158" strokeWidth="1" strokeDasharray="3 4" />
+            <polygon points="0,-24 4,-4 0,-8 -4,-4" fill="#e5c158" />
+            <polygon points="0,24 3,4 0,8 -3,4" fill="#94a3b8" />
+            <polygon points="24,0 4,3 8,0 4,-3" fill="#94a3b8" />
+            <polygon points="-24,0 -4,3 -8,0 -4,-3" fill="#94a3b8" />
+            <circle r="3" fill="#141417" stroke="#e5c158" strokeWidth="1.2" />
+          </g>
 
           {/* Subtle Cartographic Grid Lines */}
           {[160, 310, 460].map((yLine) => (
@@ -545,6 +669,9 @@ export const TorMap: React.FC<TorMapProps> = ({
             const isArch = isLivingArchNode(node.id, territories);
             const isStrikeRisk = node.owner === 'torag' && node.stability <= 35;
 
+            const isHovered = hoveredId === node.id;
+            const burst = burstMap[node.id];
+
             const factionStroke =
               node.owner === 'torag'
                 ? '#eab308'
@@ -554,10 +681,10 @@ export const TorMap: React.FC<TorMapProps> = ({
 
             const factionFill =
               node.owner === 'torag'
-                ? '#292313'
+                ? 'url(#toragNodeGrad)'
                 : node.owner === 'kazgar'
-                  ? '#2b1619'
-                  : '#1e2128';
+                  ? 'url(#kazgarNodeGrad)'
+                  : 'url(#neutralNodeGrad)';
 
             return (
               <g
@@ -573,6 +700,20 @@ export const TorMap: React.FC<TorMapProps> = ({
                 {/* Invisible >=52px Touch/Click Hit Target */}
                 <circle cx={node.x} cy={node.y} r="31" fill="transparent" />
 
+                {/* Celebratory Capture / Deploy Shockwave Ring */}
+                {burst && (
+                  <circle
+                    key={`burst-${node.id}-${burst.seq}`}
+                    cx={node.x}
+                    cy={node.y}
+                    r={burst.kind === 'capture' ? '26' : '22'}
+                    fill="none"
+                    stroke={burst.color}
+                    strokeWidth={burst.kind === 'capture' ? '3.5' : '2.4'}
+                    className="animate-capture-ripple pointer-events-none"
+                  />
+                )}
+
                 {/* World Engine Pulsing Octagon Ring */}
                 {node.isWorldEngine && (
                   <g>
@@ -587,7 +728,7 @@ export const TorMap: React.FC<TorMapProps> = ({
                     <polygon
                       points={getOctagonPoints(node.x, node.y, 27)}
                       fill="#d97706"
-                      fillOpacity="0.12"
+                      fillOpacity="0.14"
                       stroke="#f59e0b"
                       strokeWidth="1.5"
                     />
@@ -630,35 +771,64 @@ export const TorMap: React.FC<TorMapProps> = ({
                   </g>
                 )}
 
-                {/* Main Territory Core Disc / Citadel Bastion */}
-                {node.isCitadel ? (
-                  <polygon
-                    points={getOctagonPoints(node.x, node.y, 21)}
-                    fill={factionFill}
-                    stroke={factionStroke}
-                    strokeWidth="2.8"
-                  />
-                ) : (
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
-                    r="20"
-                    fill={factionFill}
-                    stroke={factionStroke}
-                    strokeWidth="2.5"
-                  />
-                )}
-
-                {/* Garrison Troop Numeral */}
-                <text
-                  x={node.x}
-                  y={node.y + 5}
-                  textAnchor="middle"
-                  fill="#f8fafc"
-                  className="font-mono font-bold text-[15px]"
+                {/* Main Territory Core Disc / Citadel Bastion with 3D Bevel & Hover Lift */}
+                <g
+                  className={burst ? 'animate-troop-pop' : undefined}
+                  style={{
+                    transformOrigin: `${node.x}px ${node.y}px`,
+                    transform: isHovered ? 'scale(1.07)' : 'scale(1)',
+                    transition: 'transform 130ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
                 >
-                  {node.troops}
-                </text>
+                  {node.isCitadel ? (
+                    <>
+                      <polygon
+                        points={getOctagonPoints(node.x, node.y, 21.5)}
+                        fill={factionFill}
+                        stroke={isHovered ? '#fef08a' : factionStroke}
+                        strokeWidth="2.8"
+                      />
+                      <polygon
+                        points={getOctagonPoints(node.x, node.y, 17)}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeOpacity="0.14"
+                        strokeWidth="1"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <circle
+                        cx={node.x}
+                        cy={node.y}
+                        r="20.5"
+                        fill={factionFill}
+                        stroke={isHovered ? '#fef08a' : factionStroke}
+                        strokeWidth="2.6"
+                      />
+                      <circle
+                        cx={node.x}
+                        cy={node.y}
+                        r="16.2"
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeOpacity="0.12"
+                        strokeWidth="1"
+                      />
+                    </>
+                  )}
+
+                  {/* Garrison Troop Numeral */}
+                  <text
+                    x={node.x}
+                    y={node.y + 5.5}
+                    textAnchor="middle"
+                    fill="#f8fafc"
+                    className="font-mono font-bold text-[15px]"
+                  >
+                    {node.troops}
+                  </text>
+                </g>
 
                 {/* Top-Right Badge: Citadel d8 or Living Arch */}
                 {node.isCitadel && (

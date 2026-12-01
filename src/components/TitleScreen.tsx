@@ -22,6 +22,7 @@ import {
 import { BRAND_CONFIG } from '../config/brandConfig';
 import { AI_PERSONAS } from '../data/mapData';
 import { AIPersonaId, DifficultyId, FactionId } from '../types/game';
+import { ForgeEmberCanvas } from './ForgeEmberCanvas';
 import { KeystoneEmblem, LivingArchEmblem } from './FactionEmblems';
 import { ThreeDoorsGate } from './ThreeDoorsGate';
 import { UnbrokenPressLogo } from './UnbrokenPressLogo';
@@ -100,40 +101,56 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   };
 
   return (
-    <div className="min-h-dvh bg-[#141417] text-slate-100 flex flex-col relative overflow-x-hidden">
-      {/* Subtle geometric granite fault-line SVG background */}
+    <div className="min-h-dvh bg-[#0e0f13] text-slate-100 flex flex-col relative overflow-x-hidden">
+      {/* Atmospheric Radial Forge Glow + Granite Fault-Line SVG Backdrop */}
       <svg
-        className="pointer-events-none fixed inset-0 w-full h-full opacity-20"
+        className="pointer-events-none fixed inset-0 w-full h-full opacity-90"
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
         <defs>
-          <radialGradient id="forgeGlow" cx="50%" cy="22%" r="60%">
-            <stop offset="0%" stopColor="#d97706" stopOpacity="0.24" />
-            <stop offset="60%" stopColor="#141417" stopOpacity="0.05" />
-            <stop offset="100%" stopColor="#141417" stopOpacity="0" />
+          <radialGradient id="forgeGlow" cx="50%" cy="16%" r="64%">
+            <stop offset="0%" stopColor="#d97706" stopOpacity="0.22" />
+            <stop offset="46%" stopColor="#1b1817" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#0b0c10" stopOpacity="1" />
+          </radialGradient>
+          <radialGradient id="bottomVignette" cx="50%" cy="100%" r="58%">
+            <stop offset="0%" stopColor="#7c2d12" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#0b0c10" stopOpacity="0" />
           </radialGradient>
         </defs>
         <rect width="1440" height="900" fill="url(#forgeGlow)" />
+        <rect width="1440" height="900" fill="url(#bottomVignette)" />
+        {/* Architectural Basalt Arch Framing */}
+        <path
+          d="M110 900 V430 A610 610 0 0 1 1330 430 V900"
+          stroke="#2b2b36"
+          strokeOpacity="0.45"
+          strokeWidth="2"
+          fill="none"
+        />
         <path
           d="M0 240 L340 190 L690 260 L1080 180 L1440 230"
           stroke="#94a3b8"
-          strokeOpacity="0.18"
+          strokeOpacity="0.14"
           strokeWidth="1"
           fill="none"
         />
         <path
           d="M0 680 L410 620 L780 700 L1160 630 L1440 670"
           stroke="#d97706"
-          strokeOpacity="0.22"
-          strokeWidth="1"
+          strokeOpacity="0.2"
+          strokeWidth="1.2"
           fill="none"
         />
       </svg>
 
+      {/* Procedural Rising Forge-Ember & Stone Dust Canvas Layer */}
+      <ForgeEmberCanvas density={36} className="fixed inset-0 w-full h-full z-0" />
+
       {/* Strict 3-Zone Top Navigation Bar */}
-      <header className="relative z-10 flex items-center justify-between gap-8 px-5 lg:px-10 py-4 border-b border-stone-800/90 bg-[#141417]/90 backdrop-blur-sm">
+      <header className="relative z-10 flex items-center justify-between gap-8 px-5 lg:px-10 py-4 border-b border-stone-800/90 bg-[#101116]/88 backdrop-blur-md">
         {/* Zone 1: Brand Crest + Short Title */}
         <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
           <UnbrokenPressLogo variant="compact" />
@@ -182,7 +199,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <button
             type="button"
             onClick={onOpenArchive}
-            className="md:hidden px-2.5 py-2 text-xs font-mono font-semibold text-[#e5c158] hover:text-amber-200 rounded-lg border border-stone-700 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            className="md:hidden px-2.5 py-2 text-xs font-mono font-semibold text-[#e5c158] hover:text-amber-200 rounded-lg border border-stone-700 btn-forged-slate inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
             aria-label="Open Chainbreak Archive Vault"
           >
             <KeyRound className="w-3.5 h-3.5" />
@@ -191,7 +208,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <button
             type="button"
             onClick={onOpenCodex}
-            className="md:hidden p-2 text-slate-300 hover:text-white rounded-lg border border-stone-700 cursor-pointer"
+            className="md:hidden p-2.5 text-slate-300 hover:text-white rounded-lg border border-stone-700 btn-forged-slate cursor-pointer"
             aria-label="How to Play"
           >
             <BookOpen className="w-4 h-4" />
@@ -199,7 +216,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <button
             type="button"
             onClick={onStartGame}
-            className="px-4 py-2 text-sm font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-4 py-2 text-sm font-semibold text-stone-950 btn-forged-gold rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
             Play Now
           </button>
@@ -211,10 +228,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         {/* Hero Header + Prominent PLAY NOW CTA + Compact Three Doors World Engine Gate */}
         <section className="text-center max-w-4xl w-full mx-auto space-y-4">
           <div className="max-w-3xl mx-auto space-y-2.5">
-            <p className="text-xs sm:text-sm text-[#94a3b8] tracking-wide">
+            <p className="text-xs sm:text-sm text-[#e5c158]/90 font-medium tracking-wide">
               {BRAND_CONFIG.heroSubtitle}
             </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-50 text-balance">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-amber-50 drop-shadow-[0_4px_24px_rgba(217,119,6,0.22)] text-balance">
               {BRAND_CONFIG.gameTitle}
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
@@ -224,23 +241,27 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </p>
           </div>
 
-          {/* Primary Game Entry: Prominent Centered PLAY NOW CTA */}
+          {/* Primary Game Entry: Prominent Centered Forged-Brass PLAY NOW CTA */}
           <div className="pt-1 flex flex-col items-center gap-2.5">
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={onStartGame}
-                className="px-8 py-3.5 text-base font-display font-bold tracking-wider text-stone-950 bg-[#d97706] hover:bg-amber-500 active:scale-[0.99] rounded-xl transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer shadow-[0_0_28px_rgba(217,119,6,0.32)] inline-flex items-center gap-2.5"
+                className="relative overflow-hidden min-h-[48px] px-9 py-3.5 text-base font-display font-bold tracking-wider text-stone-950 btn-forged-gold rounded-xl whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-amber-200"
               >
-                <Play className="w-4 h-4 fill-current shrink-0" />
-                <span>PLAY NOW</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-amber-100/45 to-transparent animate-cta-sheen"
+                />
+                <Play className="w-4 h-4 fill-current shrink-0 relative z-10" />
+                <span className="relative z-10">PLAY NOW</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setAboutOpen((v) => !v)}
                 aria-expanded={aboutOpen}
-                className="px-4 py-3 text-xs sm:text-sm font-semibold text-amber-300 hover:text-amber-200 bg-[#1b1b21] hover:bg-[#23232b] border border-stone-700/90 rounded-xl transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[48px] px-4 py-3 text-xs sm:text-sm font-semibold text-amber-200 hover:text-amber-100 btn-forged-slate border border-stone-700/90 hover:border-amber-600/60 rounded-xl inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>About the World &amp; Saga</span>
                 {aboutOpen ? (
@@ -286,10 +307,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={() => handleFactionClick('torag')}
-              className={`text-left p-6 rounded-xl border transition-all cursor-pointer select-none flex flex-col justify-between gap-5 ${
+              className={`tactile-card text-left p-6 rounded-xl border transition-all cursor-pointer select-none flex flex-col justify-between gap-5 ${
                 selectedFaction === 'torag'
-                  ? 'bg-[#1e1c18] border-[#eab308] shadow-[0_0_28px_rgba(234,179,8,0.14)]'
-                  : 'bg-[#1c1c21] border-stone-800 hover:border-stone-600'
+                  ? 'bg-gradient-to-br from-[#231f16] via-[#1c1a17] to-[#161518] border-[#eab308] shadow-[0_12px_32px_rgba(234,179,8,0.16),inset_0_1px_0_rgba(253,224,71,0.22)]'
+                  : 'surface-war-panel border-stone-800 hover:border-amber-600/50'
               }`}
             >
               <div className="space-y-4 pointer-events-none">
@@ -350,10 +371,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={() => handleFactionClick('kazgar')}
-              className={`text-left p-6 rounded-xl border transition-all cursor-pointer select-none flex flex-col justify-between gap-5 ${
+              className={`tactile-card text-left p-6 rounded-xl border transition-all cursor-pointer select-none flex flex-col justify-between gap-5 ${
                 selectedFaction === 'kazgar'
-                  ? 'bg-[#21191a] border-[#ef4444] shadow-[0_0_28px_rgba(239,68,68,0.15)]'
-                  : 'bg-[#1c1c21] border-stone-800 hover:border-stone-600'
+                  ? 'bg-gradient-to-br from-[#27181a] via-[#1f1719] to-[#161417] border-[#ef4444] shadow-[0_12px_32px_rgba(239,68,68,0.18),inset_0_1px_0_rgba(252,165,165,0.2)]'
+                  : 'surface-war-panel border-stone-800 hover:border-red-500/50'
               }`}
             >
               <div className="space-y-4 pointer-events-none">
@@ -433,10 +454,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   key={persona.id}
                   type="button"
                   onClick={() => onSelectPersona(persona.id)}
-                  className={`p-5 rounded-xl border text-left transition-all cursor-pointer select-none flex flex-col justify-between ${
+                  className={`tactile-card p-5 rounded-xl border text-left transition-all cursor-pointer select-none flex flex-col justify-between ${
                     active
-                      ? 'bg-[#25252c] border-[#d97706] shadow-sm'
-                      : 'bg-[#1c1c21] border-stone-800 hover:border-stone-600'
+                      ? 'bg-gradient-to-br from-[#28231d] via-[#1e1d24] to-[#17181e] border-[#d97706] shadow-[0_8px_24px_rgba(217,119,6,0.15),inset_0_1px_0_rgba(251,191,36,0.18)]'
+                      : 'surface-war-panel border-stone-800 hover:border-stone-600'
                   }`}
                 >
                   <div className="pointer-events-none">
@@ -484,10 +505,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   key={diff.id}
                   type="button"
                   onClick={() => onSelectDifficulty(diff.id)}
-                  className={`p-4 rounded-xl border text-left transition-all cursor-pointer select-none flex flex-col justify-between gap-2 ${
+                  className={`tactile-card p-4 rounded-xl border text-left transition-all cursor-pointer select-none flex flex-col justify-between gap-2 ${
                     active
-                      ? 'bg-[#25252c] border-[#d97706] shadow-sm'
-                      : 'bg-[#1c1c21] border-stone-800 hover:border-stone-600'
+                      ? 'bg-gradient-to-br from-[#28231d] via-[#1e1d24] to-[#17181e] border-[#d97706] shadow-[0_8px_24px_rgba(217,119,6,0.14),inset_0_1px_0_rgba(251,191,36,0.18)]'
+                      : 'surface-war-panel border-stone-800 hover:border-stone-600'
                   }`}
                 >
                   <div className="space-y-1.5 pointer-events-none">
@@ -534,7 +555,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onOpenArchive}
-              className="px-4 py-2.5 text-sm font-medium text-[#e5c158] bg-[#1c1c21] hover:bg-[#26262d] border border-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-2"
+              className="btn-forged-slate min-h-[44px] px-4 py-2.5 text-sm font-medium text-[#e5c158] rounded-lg whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-2"
             >
               <KeyRound className="w-4 h-4" />
               <span className="font-mono tabular-nums">
@@ -544,7 +565,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onOpenCodex}
-              className="px-4 py-2.5 text-sm font-medium text-slate-200 bg-[#1c1c21] hover:bg-[#26262d] border border-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-2"
+              className="btn-forged-slate min-h-[44px] px-4 py-2.5 text-sm font-medium text-slate-200 rounded-lg whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4 text-amber-400" />
               <span>How to Play</span>
@@ -552,7 +573,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             <button
               type="button"
               onClick={onStartGame}
-              className="flex-1 sm:flex-initial px-7 py-2.5 text-sm font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-lg shadow-amber-900/20"
+              className="btn-forged-gold flex-1 sm:flex-initial min-h-[44px] px-7 py-2.5 text-sm font-display font-bold tracking-wide rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
             >
               Play Now
             </button>

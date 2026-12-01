@@ -214,7 +214,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                       ? 'Go Back is locked after combat occurs this turn'
                       : 'Go back to the previous phase to make changes'
                   }
-                  className="px-2.5 py-2 text-xs font-medium text-slate-200 bg-[#26262d] hover:bg-stone-700 disabled:opacity-35 disabled:cursor-not-allowed border border-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
+                  className="btn-forged-slate min-h-[38px] px-2.5 py-2 text-xs font-medium text-slate-200 disabled:opacity-35 disabled:cursor-not-allowed rounded-lg whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Go Back</span>
@@ -225,7 +225,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                   type="button"
                   onClick={onResetDeployChanges}
                   title="Undo Deploy Phase changes to reassign reinforcements"
-                  className="px-2.5 py-2 text-xs font-medium text-slate-200 bg-[#26262d] hover:bg-stone-700 border border-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
+                  className="btn-forged-slate min-h-[38px] px-2.5 py-2 text-xs font-medium text-slate-200 rounded-lg whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Undo</span>
@@ -235,7 +235,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                 type="button"
                 disabled={!canAdvance}
                 onClick={onAdvancePhase}
-                className="px-3 py-2 text-xs font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-forged-gold min-h-[38px] px-3.5 py-2 text-xs font-bold disabled:opacity-40 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {advanceLabel}
               </button>
@@ -288,7 +288,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                   type="button"
                   disabled={!canAdvance}
                   onClick={onAdvancePhase}
-                  className="px-3.5 py-2 text-xs font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold text-stone-950 btn-forged-gold disabled:opacity-40 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {advanceLabel} {gamepadConnected ? '[Start]' : '[E]'}
                 </button>
@@ -560,7 +560,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onSetDeployCount(Math.max(1, deployCount - 1))}
-                                className="px-3 py-1.5 rounded-lg bg-[#26262d] hover:bg-stone-700 font-mono text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                                className="min-h-[38px] px-3 py-1.5 rounded-lg btn-forged-slate border border-stone-700 font-mono text-xs whitespace-nowrap shrink-0 cursor-pointer"
                               >
                                 -1
                               </button>
@@ -570,14 +570,14 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                                 max={reinforcementsLeft}
                                 value={Math.min(deployCount, reinforcementsLeft)}
                                 onChange={(e) => onSetDeployCount(Number(e.target.value))}
-                                className="flex-1 accent-[#d97706] cursor-pointer"
+                                className="flex-1 forged-slider cursor-pointer"
                               />
                               <button
                                 type="button"
                                 onClick={() =>
                                   onSetDeployCount(Math.min(reinforcementsLeft, deployCount + 1))
                                 }
-                                className="px-3 py-1.5 rounded-lg bg-[#26262d] hover:bg-stone-700 font-mono text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                                className="min-h-[38px] px-3 py-1.5 rounded-lg btn-forged-slate border border-stone-700 font-mono text-xs whitespace-nowrap shrink-0 cursor-pointer"
                               >
                                 +1
                               </button>
@@ -589,7 +589,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                                 onClick={() =>
                                   onDeployTroops(Math.min(deployCount, reinforcementsLeft))
                                 }
-                                className="flex-1 py-2 px-3 text-xs font-semibold text-stone-950 bg-[#d97706] hover:bg-amber-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                className="flex-1 min-h-[42px] py-2 px-3 text-xs font-semibold text-stone-950 btn-forged-gold rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                               >
                                 Deploy +{Math.min(deployCount, reinforcementsLeft)} to{' '}
                                 {selectedSource.shortName}
@@ -598,7 +598,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => onDeployTroops(reinforcementsLeft)}
-                                  className="py-2 px-3 text-xs font-medium text-slate-200 bg-[#26262d] hover:bg-stone-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                  className="min-h-[42px] py-2 px-3 text-xs font-medium text-slate-200 btn-forged-slate border border-stone-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                                 >
                                   All ({reinforcementsLeft})
                                 </button>
@@ -674,7 +674,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                           type="button"
                           disabled={decreeUsedThisTurn || !isOwnedSelected}
                           onClick={() => onExecuteDecree('LIEN')}
-                          className="w-full p-3.5 rounded-lg bg-[#1c1c22] hover:bg-[#25252d] disabled:opacity-40 disabled:cursor-not-allowed border border-stone-700 text-left space-y-1.5 transition-colors cursor-pointer select-none block"
+                          className="tactile-card w-full p-3.5 rounded-lg bg-[#1c1c22] hover:bg-[#25252d] hover:border-[#eab308]/60 disabled:opacity-40 disabled:cursor-not-allowed border border-stone-700 text-left space-y-1.5 cursor-pointer select-none block"
                         >
                           <div className="flex items-center justify-between text-xs font-semibold text-[#eab308] pointer-events-none">
                             <span className="inline-flex items-center gap-1.5">
@@ -698,7 +698,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                             playerResources < 5
                           }
                           onClick={() => onExecuteDecree('WALL')}
-                          className="w-full p-3.5 rounded-lg bg-[#1c1c22] hover:bg-[#25252d] disabled:opacity-40 disabled:cursor-not-allowed border border-stone-700 text-left space-y-1.5 transition-colors cursor-pointer select-none block"
+                          className="tactile-card w-full p-3.5 rounded-lg bg-[#1c1c22] hover:bg-[#25252d] hover:border-amber-500/60 disabled:opacity-40 disabled:cursor-not-allowed border border-stone-700 text-left space-y-1.5 cursor-pointer select-none block"
                         >
                           <div className="flex items-center justify-between text-xs font-semibold text-amber-300 pointer-events-none">
                             <span className="inline-flex items-center gap-1.5">
@@ -720,7 +720,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                             decreeUsedThisTurn || !isOwnedSelected || playerResources < 3
                           }
                           onClick={() => onExecuteDecree('HONEST_MARK')}
-                          className="w-full p-3.5 rounded-lg bg-[#1c1c22] hover:bg-[#25252d] disabled:opacity-40 disabled:cursor-not-allowed border border-stone-700 text-left space-y-1.5 transition-colors cursor-pointer select-none block"
+                          className="tactile-card w-full p-3.5 rounded-lg bg-[#1c1c22] hover:bg-[#25252d] hover:border-[#ef4444]/65 disabled:opacity-40 disabled:cursor-not-allowed border border-stone-700 text-left space-y-1.5 cursor-pointer select-none block"
                         >
                           <div className="flex items-center justify-between text-xs font-semibold text-[#ef4444] pointer-events-none">
                             <span className="inline-flex items-center gap-1.5">
@@ -739,7 +739,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                           type="button"
                           disabled={decreeUsedThisTurn}
                           onClick={() => onExecuteDecree('FEAST')}
-                          className="w-full p-3.5 rounded-lg bg-[#1c1c22] hover:bg-[#25252d] disabled:opacity-40 disabled:cursor-not-allowed border border-stone-700 text-left space-y-1.5 transition-colors cursor-pointer select-none block"
+                          className="tactile-card w-full p-3.5 rounded-lg bg-[#1c1c22] hover:bg-[#25252d] hover:border-emerald-500/60 disabled:opacity-40 disabled:cursor-not-allowed border border-stone-700 text-left space-y-1.5 cursor-pointer select-none block"
                         >
                           <div className="flex items-center justify-between text-xs font-semibold text-emerald-400 pointer-events-none">
                             <span className="inline-flex items-center gap-1.5">
@@ -843,12 +843,12 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
 
               {/* PHASE 4: FORTIFY / GROUND THE CHAIN */}
               {phase === 'FORTIFY' && (
-                <div className="p-4 rounded-xl bg-[#141417] border border-stone-800 space-y-3">
+                <div className="surface-war-panel p-4 rounded-xl space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-sky-300">
                       Fortify / Ground the Chain
                     </span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] font-mono text-slate-400">
                       {fortifyUsedThisTurn ? 'Move Completed' : '1 Chain Move Left'}
                     </span>
                   </div>
@@ -866,11 +866,11 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                         Transfer from <strong>{selectedSource.shortName}</strong> to{' '}
                         <strong>{selectedTarget.shortName}</strong>:
                       </p>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <button
                           type="button"
                           onClick={() => onSetFortifyCount(Math.max(1, fortifyCount - 1))}
-                          className="px-3 py-1.5 rounded-lg bg-[#26262d] font-mono text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                          className="btn-forged-slate min-h-[38px] px-3 py-1.5 rounded-lg font-mono text-xs text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           -1
                         </button>
@@ -880,7 +880,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                           max={Math.max(1, selectedSource.troops - 1)}
                           value={Math.min(fortifyCount, Math.max(1, selectedSource.troops - 1))}
                           onChange={(e) => onSetFortifyCount(Number(e.target.value))}
-                          className="flex-1 accent-sky-400 cursor-pointer"
+                          className="forged-slider flex-1 cursor-pointer"
                         />
                         <button
                           type="button"
@@ -889,7 +889,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                               Math.min(Math.max(1, selectedSource.troops - 1), fortifyCount + 1)
                             )
                           }
-                          className="px-3 py-1.5 rounded-lg bg-[#26262d] font-mono text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                          className="btn-forged-slate min-h-[38px] px-3 py-1.5 rounded-lg font-mono text-xs text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           +1
                         </button>
@@ -897,7 +897,7 @@ export const CommandPanel: React.FC<CommandPanelProps> = ({
                       <button
                         type="button"
                         onClick={onExecuteFortify}
-                        className="w-full py-2 px-4 text-xs font-semibold text-stone-950 bg-sky-400 hover:bg-sky-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="w-full min-h-[44px] py-2.5 px-4 text-xs font-bold text-stone-950 bg-gradient-to-b from-sky-300 to-sky-500 hover:from-sky-200 hover:to-sky-400 border border-sky-200/70 rounded-lg shadow-[0_4px_14px_rgba(56,189,248,0.28),inset_0_1px_0_rgba(255,255,255,0.45)] active:translate-y-[1px] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Move {Math.min(fortifyCount, Math.max(1, selectedSource.troops - 1))} Troops
                       </button>

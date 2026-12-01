@@ -270,9 +270,197 @@
   .animate-hearth-ember,
   .animate-patrol-crimson-055hz,
   .animate-patrol-cobalt-055hz,
-  .animate-star-prism-drift {
+  .animate-star-prism-drift,
+  .animate-modal-pop,
+  .animate-capture-ripple,
+  .animate-troop-pop,
+  .animate-cta-sheen {
     animation: none !important;
   }
+}
+
+/* ============================================================================
+   COMMERCIAL GAME JUICE, FORGED BEVEL SURFACES & TACTILE MICRO-INTERACTIONS
+   ============================================================================ */
+
+@keyframes modal-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes capture-ripple {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes troop-pop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cta-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  36%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.animate-modal-pop {
+  animation: modal-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-capture-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: capture-ripple 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-troop-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: troop-pop 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-cta-sheen {
+  animation: cta-sheen 4.8s ease-in-out infinite;
+}
+
+/* Forged 3D Beveled Primary Amber/Gold Action Button */
+.btn-forged-gold {
+  background-image: linear-gradient(180deg, #f5b93b 0%, #d97706 58%, #b45309 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.65),
+    inset 0 -2px 0 rgba(120, 53, 15, 0.72),
+    0 6px 20px rgba(217, 119, 6, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 140ms ease;
+}
+
+.btn-forged-gold:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 249, 195, 0.8),
+    inset 0 -2px 0 rgba(120, 53, 15, 0.72),
+    0 10px 26px rgba(245, 158, 11, 0.38),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.btn-forged-gold:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow:
+    inset 0 2px 4px rgba(120, 53, 15, 0.75),
+    0 2px 8px rgba(217, 119, 6, 0.22);
+}
+
+/* Forged Obsidian-Steel Secondary Button */
+.btn-forged-slate {
+  background-image: linear-gradient(180deg, #272730 0%, #1c1c23 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 3px 10px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.btn-forged-slate:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background-image: linear-gradient(180deg, #30303b 0%, #23232c 100%);
+}
+
+.btn-forged-slate:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Layered Basalt War-Table Card Surface */
+.surface-war-panel {
+  background-image: linear-gradient(180deg, rgba(31, 31, 39, 0.94) 0%, rgba(20, 20, 25, 0.97) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+/* Tactile Interactive Card Lift */
+.tactile-card {
+  transition:
+    transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.tactile-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.tactile-card:active:not(:disabled) {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Forged Brass Range Sliders */
+input[type='range'].forged-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #27272f 0%, #3a352c 100%);
+  border: 1px solid rgba(120, 113, 108, 0.45);
+}
+
+input[type='range'].forged-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fef08a 0%, #e5c158 48%, #b45309 100%);
+  border: 2px solid #141417;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.55);
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type='range'].forged-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+input[type='range'].forged-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fef08a 0%, #e5c158 48%, #b45309 100%);
+  border: 2px solid #141417;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.55);
+  cursor: pointer;
 }
 
 /* Custom sleek scrollbars for strategy drawers & logs */
