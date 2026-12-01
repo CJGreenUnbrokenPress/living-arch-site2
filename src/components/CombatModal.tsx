@@ -10,7 +10,8 @@ import { Flame, Shield, ShieldAlert, Swords, Zap } from 'lucide-react';
 import { formatFactionName, formatStanceLabel } from '../config/brandConfig';
 import { isLivingArchNode } from '../data/mapData';
 import { CombatState, FactionId, StanceId, TerritoryState } from '../types/game';
-import { FactionBadgeIcon, SvgDie } from './FactionEmblems';
+import { FactionBadgeIcon, StanceIcon, SvgDie } from './FactionEmblems';
+import { ForgeBurstEvent, ForgeEmberCanvas } from './ForgeEmberCanvas';
 
 interface CombatModalProps {
   combat: CombatState;
@@ -94,6 +95,8 @@ export const CombatModal: React.FC<CombatModalProps> = ({
   onRetreatOrClose,
 }) => {
   const [explodingShake, setExplodingShake] = useState<boolean>(false);
+  const [modalBursts, setModalBursts] = useState<ForgeBurstEvent[]>([]);
+  const burstIdRef = useRef<number>(0);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
   const latestRef = useRef({
@@ -124,23 +127,40 @@ export const CombatModal: React.FC<CombatModalProps> = ({
     }
   }, [combat.isOpen]);
 
-  // Trigger 160ms tactile shake whenever an exploding Conduit Surge d8! rolls an 8
+  // Trigger 160ms tactile shake & particle burst whenever an exploding Conduit Surge d8! rolls an 8 or a province is conquered
   useEffect(() => {
-    if (!combat.isOpen || !combat.lastRound) {
+    if (!combat.isOpen) {
       setExplodingShake(false);
       return;
     }
+
     const didExplode =
-      combat.lastRound.attackerDice.some((d) => Boolean(d.exploded)) ||
-      combat.lastRound.defenderDice.some((d) => Boolean(d.exploded));
+      Boolean(combat.lastRound?.attackerDice.some((d) => Boolean(d.exploded))) ||
+      Boolean(combat.lastRound?.defenderDice.some((d) => Boolean(d.exploded)));
+
+    if (combat.step === 'CONQUERED') {
+      burstIdRef.current += 1;
+      const winColor = combat.attackerFaction === 'torag' ? '#fde047' : '#f87171';
+      setModalBursts((prev) => [
+        ...prev.slice(-6),
+        { id: burstIdRef.current, xNorm: 0.35, yNorm: 0.45, color: winColor, count: 24 },
+        { id: burstIdRef.current + 1, xNorm: 0.65, yNorm: 0.45, color: '#fbbf24', count: 24 },
+      ]);
+      burstIdRef.current += 1;
+    }
 
     if (didExplode) {
       setExplodingShake(true);
+      burstIdRef.current += 1;
+      setModalBursts((prev) => [
+        ...prev.slice(-6),
+        { id: burstIdRef.current, xNorm: 0.5, yNorm: 0.52, color: '#38bdf8', count: 30 },
+      ]);
       const timer = window.setTimeout(() => setExplodingShake(false), 180);
       return () => window.clearTimeout(timer);
     }
     setExplodingShake(false);
-  }, [combat.isOpen, combat.roundCount, combat.lastRound]);
+  }, [combat.isOpen, combat.roundCount, combat.lastRound, combat.step, combat.attackerFaction]);
 
   // Global capture-phase window hotkey listener so Space, 1/2/3, B (Blitz), and Escape act immediately
   // without button focus hijacking or keyup synthetic click interference.
@@ -281,10 +301,16 @@ export const CombatModal: React.FC<CombatModalProps> = ({
       aria-label="Tactical Clash"
     >
       <div
-        className={`w-full max-w-2xl surface-war-panel border border-stone-700/90 rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.8)] overflow-hidden my-auto animate-modal-pop ${
+        className={`relative w-full max-w-2xl surface-war-panel border border-stone-700/90 rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.8)] overflow-hidden my-auto animate-modal-pop ${
           explodingShake ? 'animate-impact-shake' : ''
         }`}
       >
+        {/* Reactive Spark Burst Overlay for Exploding d8! Surges & Province Conquests */}
+        <ForgeEmberCanvas
+          density={0}
+          bursts={modalBursts}
+          className="absolute inset-0 w-full h-full z-30 pointer-events-none"
+        />
         {/* Clash Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-[#121217] via-[#191614] to-[#121217] border-b border-stone-800 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
@@ -512,10 +538,13 @@ export const CombatModal: React.FC<CombatModalProps> = ({
                     >
                       <div className="space-y-1 pointer-events-none">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-display text-sm font-bold text-slate-100">
-                            {st.name}
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <StanceIcon stance={st.id} active={selected} className="w-5 h-5 shrink-0" />
+                            <span className="font-display text-sm font-bold text-slate-100 truncate">
+                              {st.name}
+                            </span>
                           </span>
-                          <span className="font-mono text-[11px] text-amber-400">
+                          <span className="font-mono text-[11px] text-amber-400 shrink-0">
                             [{gamepadConnected ? st.padHint : st.keyHint}]
                           </span>
                         </div>

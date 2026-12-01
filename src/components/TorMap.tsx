@@ -13,7 +13,7 @@ import {
   isLivingArchNode,
 } from '../data/mapData';
 import { FactionId, TerritoryState, TurnPhase } from '../types/game';
-import { ForgeEmberCanvas } from './ForgeEmberCanvas';
+import { ForgeBurstEvent, ForgeEmberCanvas } from './ForgeEmberCanvas';
 import { PRIMARY_GAME_FIELD_CLUE } from './ThreeDoorsGate';
 
 interface TorMapProps {
@@ -89,6 +89,7 @@ export const TorMap: React.FC<TorMapProps> = ({
   const [burstMap, setBurstMap] = useState<
     Record<string, { kind: 'capture' | 'deploy'; color: string; seq: number }>
   >({});
+  const [canvasBursts, setCanvasBursts] = useState<ForgeBurstEvent[]>([]);
   const prevTerritoriesRef = useRef<Record<string, { owner: string; troops: number }>>({});
   const burstSeqRef = useRef<number>(0);
 
@@ -147,6 +148,26 @@ export const TorMap: React.FC<TorMapProps> = ({
     const changedIds = Object.keys(updates);
     if (changedIds.length > 0) {
       setBurstMap((curr) => ({ ...curr, ...updates }));
+
+      // Emit physics particle bursts at each changed node's normalized board coordinates
+      const newParticleBursts: ForgeBurstEvent[] = [];
+      changedIds.forEach((id) => {
+        const node = territories[id];
+        const upd = updates[id];
+        if (!node || !upd) return;
+        newParticleBursts.push({
+          id: upd.seq,
+          xNorm: node.x / 1000,
+          yNorm: node.y / 660,
+          color: upd.color,
+          count: upd.kind === 'capture' ? 28 : 11,
+        });
+      });
+
+      if (newParticleBursts.length > 0) {
+        setCanvasBursts((prevBursts) => [...prevBursts.slice(-14), ...newParticleBursts]);
+      }
+
       const timer = window.setTimeout(() => {
         setBurstMap((curr) => {
           const cleaned = { ...curr };
@@ -325,8 +346,8 @@ export const TorMap: React.FC<TorMapProps> = ({
       onPointerUp={onPointerUp}
       onPointerLeave={onPointerUp}
     >
-      {/* Subtle Ambient Forge Embers Beneath the Tactical Slate */}
-      <ForgeEmberCanvas density={18} className="absolute inset-0 w-full h-full opacity-55" />
+      {/* Subtle Ambient Forge Embers & Spark Streaks Beneath the Tactical Slate */}
+      <ForgeEmberCanvas density={22} className="absolute inset-0 w-full h-full opacity-60" />
 
       {/* Interactive Vector Board */}
       <div
@@ -409,9 +430,17 @@ export const TorMap: React.FC<TorMapProps> = ({
             </g>
           ))}
 
-          {/* Subtle Cartographic Compass Rose in Top-Right Margin */}
-          <g transform="translate(932, 68)" opacity="0.22" className="pointer-events-none">
-            <circle r="22" fill="none" stroke="#e5c158" strokeWidth="1" strokeDasharray="3 4" />
+          {/* Subtle Cartographic Compass Rose in Top-Right Margin with Slow Orbital Ring */}
+          <g transform="translate(932, 68)" opacity="0.26" className="pointer-events-none">
+            <circle
+              r="23"
+              fill="none"
+              stroke="#e5c158"
+              strokeWidth="1.1"
+              strokeDasharray="3 4"
+              className="animate-rune-orbit"
+            />
+            <circle r="15" fill="none" stroke="#94a3b8" strokeOpacity="0.45" strokeWidth="0.8" />
             <polygon points="0,-24 4,-4 0,-8 -4,-4" fill="#e5c158" />
             <polygon points="0,24 3,4 0,8 -3,4" fill="#94a3b8" />
             <polygon points="24,0 4,3 8,0 4,-3" fill="#94a3b8" />
@@ -522,9 +551,22 @@ export const TorMap: React.FC<TorMapProps> = ({
                   x2={b.x}
                   y2={b.y}
                   stroke={isHighlighted ? '#f59e0b' : '#475569'}
-                  strokeOpacity={isHighlighted ? '0.92' : '0.55'}
+                  strokeOpacity={isHighlighted ? '0.88' : '0.55'}
                   strokeWidth={isHighlighted ? '3.5' : '2.4'}
                 />
+                {isHighlighted && (
+                  <line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    stroke="#fef08a"
+                    strokeOpacity="0.9"
+                    strokeWidth="1.6"
+                    strokeDasharray="6 8"
+                    className="animate-route-flow"
+                  />
+                )}
               </g>
             );
           })}
@@ -544,8 +586,9 @@ export const TorMap: React.FC<TorMapProps> = ({
                   x2={b.x}
                   y2={b.y}
                   stroke="#ef4444"
-                  strokeOpacity="0.5"
-                  strokeWidth="4.5"
+                  strokeOpacity="0.52"
+                  strokeWidth="4.6"
+                  className="animate-forge-breathe"
                 />
                 <g transform={`translate(${mx}, ${my})`}>
                   <circle r="9" fill="#1c1516" stroke="#ef4444" strokeWidth="1.5" />
@@ -700,38 +743,118 @@ export const TorMap: React.FC<TorMapProps> = ({
                 {/* Invisible >=52px Touch/Click Hit Target */}
                 <circle cx={node.x} cy={node.y} r="31" fill="transparent" />
 
-                {/* Celebratory Capture / Deploy Shockwave Ring */}
+                {/* Celebratory Capture / Deploy Shockwave Ring & Radiating Forge Sparks */}
                 {burst && (
-                  <circle
-                    key={`burst-${node.id}-${burst.seq}`}
-                    cx={node.x}
-                    cy={node.y}
-                    r={burst.kind === 'capture' ? '26' : '22'}
-                    fill="none"
-                    stroke={burst.color}
-                    strokeWidth={burst.kind === 'capture' ? '3.5' : '2.4'}
-                    className="animate-capture-ripple pointer-events-none"
-                  />
+                  <g key={`burst-${node.id}-${burst.seq}`} className="pointer-events-none">
+                    <circle
+                      cx={node.x}
+                      cy={node.y}
+                      r={burst.kind === 'capture' ? '26' : '22'}
+                      fill="none"
+                      stroke={burst.color}
+                      strokeWidth={burst.kind === 'capture' ? '3.5' : '2.4'}
+                      className="animate-capture-ripple"
+                    />
+                    {burst.kind === 'capture' && (
+                      <g
+                        transform={`translate(${node.x}, ${node.y})`}
+                        stroke={burst.color}
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        className="animate-spark-radiate"
+                      >
+                        <line x1="0" y1="-26" x2="0" y2="-35" />
+                        <line x1="0" y1="26" x2="0" y2="35" />
+                        <line x1="-26" y1="0" x2="-35" y2="0" />
+                        <line x1="26" y1="0" x2="35" y2="0" />
+                        <line x1="-18" y1="-18" x2="-25" y2="-25" />
+                        <line x1="18" y1="-18" x2="25" y2="-25" />
+                        <line x1="-18" y1="18" x2="-25" y2="25" />
+                        <line x1="18" y1="18" x2="25" y2="25" />
+                      </g>
+                    )}
+                  </g>
                 )}
 
-                {/* World Engine Pulsing Octagon Ring */}
+                {/* World Engine Orbiting Arcane Octagon Rings + Custom Engine Crown Emblem */}
                 {node.isWorldEngine && (
-                  <g>
+                  <g className="pointer-events-none">
                     <polygon
-                      points={getOctagonPoints(node.x, node.y, 33)}
+                      points={getOctagonPoints(node.x, node.y, 33.5)}
                       fill="none"
                       stroke="#d97706"
-                      strokeWidth="2.2"
+                      strokeWidth="2.1"
                       strokeDasharray="6 3"
                       className="animate-engine-ring"
                     />
+                    <circle
+                      cx={node.x}
+                      cy={node.y}
+                      r="29.5"
+                      fill="none"
+                      stroke="#fde047"
+                      strokeOpacity="0.42"
+                      strokeWidth="1.1"
+                      strokeDasharray="2 6"
+                      className="animate-rune-orbit-reverse"
+                    />
                     <polygon
-                      points={getOctagonPoints(node.x, node.y, 27)}
+                      points={getOctagonPoints(node.x, node.y, 26.5)}
                       fill="#d97706"
                       fillOpacity="0.14"
                       stroke="#f59e0b"
                       strokeWidth="1.5"
                     />
+                    {/* Custom Miniature World Engine Crest at Crown (Canonical 3-Engine Palette) */}
+                    <g transform={`translate(${node.x}, ${node.y - 27})`}>
+                      {node.id === 'heart_engine' ? (
+                        <>
+                          <circle r="8" fill="#0B0D13" stroke="#E11D48" strokeWidth="1.5" />
+                          <path
+                            d="M0 4.5 L-4 0.5 C-5 -0.8 -4.5 -2.8 -2.9 -3.4 C-1.6 -3.9 -0.5 -3.1 0 -2 C0.5 -3.1 1.6 -3.9 2.9 -3.4 C4.5 -2.8 5 -0.8 4 0.5 Z"
+                            fill="#E11D48"
+                            fillOpacity="0.4"
+                            stroke="#FB7185"
+                            strokeWidth="1"
+                          />
+                          <path
+                            d="M-3.4 0.2 H-1.5 L-0.7 -1.5 L0.3 1.7 L1.2 -0.8 L1.9 0.2 H3.4"
+                            stroke="#FFE4E6"
+                            strokeWidth="0.85"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </>
+                      ) : node.id === 'thunders_anvil' ? (
+                        <>
+                          <circle r="8" fill="#0B0D13" stroke="#D97706" strokeWidth="1.5" />
+                          <circle
+                            r="5.6"
+                            fill="none"
+                            stroke="#FBBF24"
+                            strokeWidth="1"
+                            strokeDasharray="2 1.8"
+                          />
+                          <polygon
+                            points="-3.5,-1.2 3.5,-1.2 2.4,1 4.2,2.8 -4.2,2.8 -2.4,1"
+                            fill="#FEF3C7"
+                            stroke="#D97706"
+                            strokeWidth="0.6"
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <circle r="8" fill="#0B0D13" stroke="#0284C7" strokeWidth="1.5" />
+                          <path
+                            d="M-4.6 0 Q0 -3.4 4.6 0 Q0 3.4 -4.6 0 Z"
+                            fill="#082F49"
+                            stroke="#22D3EE"
+                            strokeWidth="1"
+                          />
+                          <polygon points="0,-2.1 1.7,0 0,2.1 -1.7,0" fill="#67E8F9" />
+                        </>
+                      )}
+                    </g>
                   </g>
                 )}
 
@@ -879,25 +1002,24 @@ export const TorMap: React.FC<TorMapProps> = ({
                   </g>
                 )}
 
-                {/* Top-Left Badge: Underground Tunnel Access */}
+                {/* Top-Left Badge: Custom SVG Deep-Seam Underground Tunnel Portal */}
                 {node.isUnderground && (
                   <g transform={`translate(${node.x - 18}, ${node.y - 16})`}>
-                    <circle r="7" fill="#141417" stroke="#38bdf8" strokeWidth="1.3" />
-                    <text
-                      x="0"
-                      y="3"
-                      textAnchor="middle"
-                      fill="#7dd3fc"
-                      className="font-mono font-bold text-[8px]"
-                    >
-                      U
-                    </text>
+                    <circle r="7.5" fill="#141417" stroke="#38bdf8" strokeWidth="1.3" />
+                    <path
+                      d="M-3.4 3.4 V-0.3 C-3.4 -2.2 -1.9 -3.6 0 -3.6 C1.9 -3.6 3.4 -2.2 3.4 -0.3 V3.4"
+                      fill="none"
+                      stroke="#7dd3fc"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="0" cy="0.6" r="1.2" fill="#38bdf8" />
                   </g>
                 )}
 
                 {/* Low-Stability Worker Strike Warning Spark */}
                 {isStrikeRisk && (
-                  <g transform={`translate(${node.x - 19}, ${node.y + 14})`}>
+                  <g transform={`translate(${node.x - 19}, ${node.y + 14})`} className="animate-warning-pulse">
                     <polygon
                       points="0,-8 8,6 -8,6"
                       fill="#ef4444"
@@ -959,6 +1081,13 @@ export const TorMap: React.FC<TorMapProps> = ({
             );
           })}
         </svg>
+
+        {/* Reactive Physics Spark Burst Overlay synced to Territory Captures & Deployments */}
+        <ForgeEmberCanvas
+          density={0}
+          bursts={canvasBursts}
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        />
       </div>
 
       {/* Floating Map Zoom / Reset Controls (Top-Right of Map Canvas) */}

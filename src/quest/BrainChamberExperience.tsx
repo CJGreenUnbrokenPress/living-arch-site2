@@ -25,6 +25,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { SanctumEngineIcon, SanctumShardBadge } from '../components/SanctumEmblems';
 import {
   AstrolabeHandsCathodeScreen,
   CelestialOrreryCathodeScreen,
@@ -877,13 +878,16 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{copy.backToBoiler}</span>
           </button>
-          <div className="min-w-0">
-            <h2 className="font-display text-sm sm:text-lg font-bold text-cyan-100 truncate">
-              🧠 {copy.chamberTitle}
-            </h2>
-            <p className="text-[11px] text-slate-400 truncate hidden sm:block">
-              {copy.chamberSubtitle}
-            </p>
+          <div className="min-w-0 flex items-center gap-2.5">
+            <SanctumEngineIcon engine="brain" className="w-7 h-7 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-lg font-bold text-[#22D3EE] truncate">
+                {copy.chamberTitle}
+              </h2>
+              <p className="text-[11px] text-slate-400 truncate hidden sm:block">
+                {copy.chamberSubtitle}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -964,17 +968,20 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
       {subRoom === 'reliquary' && questState.brainShard && (
         <main className="relative z-10 flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 flex flex-col justify-center">
           <section className="rounded-2xl bg-[#0b131f]/94 border border-cyan-400/65 p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.72)] space-y-6 text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-cyan-950/80 border border-cyan-400/60 text-xs font-mono font-semibold text-cyan-200 mx-auto">
-              <CheckCircle2 className="w-4 h-4 text-cyan-300" />
-              <span>{copy.reliquaryClearedBadge}</span>
+            <div className="flex justify-center">
+              <SanctumShardBadge
+                engine="brain"
+                label={copy.reliquaryClearedBadge}
+                active
+              />
             </div>
 
             <div className="flex justify-center">
-              <BrainDoorCrest harmonic className="w-20 h-20" />
+              <SanctumEngineIcon engine="brain" className="w-20 h-20" />
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-cyan-100">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#22D3EE]">
                 {copy.reliquaryTitle}
               </h3>
               <p className="text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">

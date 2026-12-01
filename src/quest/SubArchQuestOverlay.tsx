@@ -22,6 +22,12 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import {
+  SANCTUM_ENGINE_TOKENS,
+  SanctumArchDoorway,
+  SanctumEngineIcon,
+  SanctumShardBadge,
+} from '../components/SanctumEmblems';
 import { boilerSoundscape } from './boilerSoundscape';
 import { BrainChamberExperience } from './BrainChamberExperience';
 import { HandChamberExperience } from './HandChamberExperience';
@@ -123,140 +129,15 @@ const KintsugiVeinsBackdrop: React.FC<{ variant: 'curtain' | 'boiler' }> = ({ va
 );
 
 /**
- * Custom Monumental Portal Emblems (Pulse-Heart & Ember, Anvil-Hand & Gear, Synapse-Crown & Compass-Eye)
+ * Canonical Three-Engine Sanctum Emblem Wrapper (Heart, Hands, Brain)
  */
 const PortalEmblem: React.FC<{
   id: WorldEngineId;
   unlocked: boolean;
   className?: string;
-}> = ({ id, unlocked, className = 'w-16 h-16' }) => {
-  if (id === 'heart') {
-    return (
-      <svg viewBox="0 0 80 80" className={className} fill="none" aria-hidden="true">
-        <circle
-          cx="40"
-          cy="40"
-          r="34"
-          fill="#1a1114"
-          stroke={unlocked ? '#f87171' : '#991b1b'}
-          strokeWidth="2.4"
-        />
-        {/* Crimson Kintsugi Vein Cracks */}
-        <path
-          d="M12 34 L26 40 L20 54 M68 30 L55 39 L61 52"
-          stroke="#e5c158"
-          strokeOpacity={unlocked ? '0.95' : '0.55'}
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        {/* Pulse-Heart */}
-        <path
-          d="M40 59 L21 41 C16.5 36 17.5 27.5 23.5 24 C29 21 35.5 23.5 40 29 C44.5 23.5 51 21 56.5 24 C62.5 27.5 63.5 36 59 41 Z"
-          fill={unlocked ? '#7f1d1d' : '#311319'}
-          stroke={unlocked ? '#fca5a5' : '#ef4444'}
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-        />
-        {/* Inner Ember Flame & Pulse Line */}
-        <path
-          d="M40 31 C44 37 46 42 40 49 C34 42 36 37 40 31 Z"
-          fill="#f59e0b"
-          stroke="#fde68a"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M24 40 H32 L36 34 L41 46 L45 38 L49 40 H56"
-          stroke="#fef08a"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-
-  if (id === 'hand') {
-    return (
-      <svg viewBox="0 0 80 80" className={className} fill="none" aria-hidden="true">
-        <circle
-          cx="40"
-          cy="40"
-          r="34"
-          fill="#191510"
-          stroke={unlocked ? '#fbbf24' : '#b45309'}
-          strokeWidth="2.4"
-        />
-        {/* Forged Outer Gear Ring */}
-        <circle
-          cx="40"
-          cy="40"
-          r="27"
-          stroke="#d97706"
-          strokeOpacity={unlocked ? '0.9' : '0.5'}
-          strokeWidth="3.2"
-          strokeDasharray="5 5"
-        />
-        {/* Anvil Base */}
-        <path
-          d="M19 57 H61 L55 50 H25 Z"
-          fill="#27272f"
-          stroke="#e5c158"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        {/* Forged Gauntlet Hand */}
-        <path
-          d="M28 47 V30 C28 28 30 26.5 32 26.5 H34 V24 C34 22.5 36 21 38 21 H42 C44 21 46 22.5 46 24 V26.5 H48 C50 26.5 52 28 52 30 V41 C52 44.5 49 47 45.5 47 H28 Z"
-          fill={unlocked ? '#451a03' : '#26211c'}
-          stroke={unlocked ? '#fde68a' : '#f59e0b'}
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M34 26.5 V36 M40 22 V36 M46 26.5 V36 M28.5 36 H51.5"
-          stroke="#fcd34d"
-          strokeOpacity="0.8"
-          strokeWidth="1.4"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 80 80" className={className} fill="none" aria-hidden="true">
-      <circle
-        cx="40"
-        cy="40"
-        r="34"
-        fill="#0d1720"
-        stroke={unlocked ? '#2dd4bf' : '#0284c7'}
-        strokeWidth="2.4"
-      />
-      {/* Synapse-Crown Radiating Arcs */}
-      <path
-        d="M22 30 L30 22 L40 18 L50 22 L58 30"
-        stroke="#5eead4"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="22" cy="30" r="2.2" fill="#38bdf8" />
-      <circle cx="40" cy="18" r="2.6" fill="#fde047" />
-      <circle cx="58" cy="30" r="2.2" fill="#38bdf8" />
-      {/* Compass-Eye Diamond */}
-      <path
-        d="M18 44 Q40 27 62 44 Q40 61 18 44 Z"
-        fill={unlocked ? '#0f3443' : '#112233'}
-        stroke={unlocked ? '#5eead4' : '#38bdf8'}
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      <circle cx="40" cy="44" r="7.5" fill="#082f49" stroke="#7dd3fc" strokeWidth="1.8" />
-      <polygon points="40,36 42.6,44 40,52 37.4,44" fill="#fde047" />
-      <path d="M40 55 V64 M31 59 L40 55 L49 59" stroke="#38bdf8" strokeWidth="1.5" />
-    </svg>
-  );
-};
+}> = ({ id, className = 'w-16 h-16' }) => (
+  <SanctumEngineIcon engine={id} className={className} />
+);
 
 /**
  * Boiler Pressure Gauge with Tiny Brass Rubber Duck Easter Egg perched on top
@@ -705,20 +586,17 @@ export const SubArchQuestOverlay: React.FC = () => {
               <span>{curtainCopy.curtainDescendButton}</span>
             </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-mono text-stone-300">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-mono text-stone-300">
               {sockets.map((s) => {
                 const isOpen = questState.unlockedEngines[s.id];
                 return (
-                  <span
+                  <SanctumShardBadge
                     key={s.id}
-                    className={`inline-flex items-center gap-1.5 ${
-                      isOpen ? 'text-[#e5c158] font-semibold' : 'text-stone-400'
-                    }`}
-                  >
-                    <span>
-                      [ {s.icon} {s.label} · {isOpen ? curtainCopy.socketOpen : curtainCopy.socketSealed} ]
-                    </span>
-                  </span>
+                    engine={s.id}
+                    label={s.label}
+                    statusText={isOpen ? curtainCopy.socketOpen : curtainCopy.socketSealed}
+                    active={isOpen}
+                  />
                 );
               })}
             </div>
@@ -749,28 +627,19 @@ export const SubArchQuestOverlay: React.FC = () => {
 
   const portalStyles: Record<
     WorldEngineId,
-    { border: string; hoverBorder: string; accentText: string; bg: string; emoji: string }
+    { accentText: string; cardModifier: string }
   > = {
     heart: {
-      border: 'border-rose-900/80',
-      hoverBorder: 'hover:border-rose-500/80',
-      accentText: 'text-rose-300',
-      bg: 'from-rose-950/35 via-[#17151b] to-[#121216]',
-      emoji: '❤️',
+      accentText: 'text-[#FB7185]',
+      cardModifier: SANCTUM_ENGINE_TOKENS.heart.cardModifier,
     },
     hand: {
-      border: 'border-amber-800/80',
-      hoverBorder: 'hover:border-[#e5c158]',
-      accentText: 'text-amber-300',
-      bg: 'from-amber-950/35 via-[#18161a] to-[#121216]',
-      emoji: '🛠️',
+      accentText: 'text-[#FBBF24]',
+      cardModifier: SANCTUM_ENGINE_TOKENS.hand.cardModifier,
     },
     brain: {
-      border: 'border-cyan-900/80',
-      hoverBorder: 'hover:border-teal-400/80',
-      accentText: 'text-teal-300',
-      bg: 'from-cyan-950/35 via-[#141820] to-[#111318]',
-      emoji: '🧠',
+      accentText: 'text-[#22D3EE]',
+      cardModifier: SANCTUM_ENGINE_TOKENS.brain.cardModifier,
     },
   };
 
@@ -968,11 +837,12 @@ export const SubArchQuestOverlay: React.FC = () => {
                 </button>
               </div>
 
-              {/* Three Monumental Doors Grid */}
+              {/* Three Monumental Sanctum Arch Doors Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
                 {(['heart', 'hand', 'brain'] as WorldEngineId[]).map((engineId) => {
                   const info = copy.engines[engineId];
                   const style = portalStyles[engineId];
+                  const token = SANCTUM_ENGINE_TOKENS[engineId];
                   const isUnlocked = questState.unlockedEngines[engineId];
 
                   return (
@@ -980,19 +850,16 @@ export const SubArchQuestOverlay: React.FC = () => {
                       key={engineId}
                       type="button"
                       onClick={() => handleOpenPortal(engineId)}
-                      className={`group text-left rounded-xl bg-gradient-to-b ${style.bg} border ${
-                        isUnlocked ? 'border-[#e5c158]/85' : style.border
-                      } ${style.hoverBorder} p-5 flex flex-col justify-between gap-5 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300`}
+                      className={`sanctum-doorway-card ${style.cardModifier} ${
+                        isUnlocked ? 'sanctum-doorway-card--unlocked' : ''
+                      } group text-left rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300`}
                     >
-                      <div className="space-y-4">
+                      <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-lg" aria-hidden="true">
-                            {style.emoji}
-                          </span>
+                          <SanctumEngineIcon engine={engineId} className="w-6 h-6 shrink-0" />
                           <span
-                            className={`text-[11px] font-mono font-semibold inline-flex items-center gap-1 ${
-                              isUnlocked ? 'text-[#e5c158]' : 'text-stone-400'
-                            }`}
+                            className="text-[11px] font-mono font-semibold inline-flex items-center gap-1"
+                            style={{ color: isUnlocked ? token.glowVar : '#94a3b8' }}
                           >
                             {isUnlocked ? (
                               <Unlock className="w-3.5 h-3.5" />
@@ -1009,12 +876,19 @@ export const SubArchQuestOverlay: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="flex justify-center py-1 transition-transform duration-150 group-hover:scale-105">
-                          <PortalEmblem id={engineId} unlocked={isUnlocked} className="w-20 h-20" />
+                        <div className="flex justify-center py-1 transition-transform duration-150 group-hover:scale-[1.03]">
+                          <SanctumArchDoorway
+                            engine={engineId}
+                            unlocked={isUnlocked}
+                            className="w-32 h-40 sm:w-36 sm:h-44"
+                          />
                         </div>
 
                         <div className="space-y-1 text-center">
-                          <h4 className={`font-display text-base font-bold ${style.accentText}`}>
+                          <h4
+                            className="font-display text-base font-bold"
+                            style={{ color: token.glowVar }}
+                          >
                             {info.portalTitle}
                           </h4>
                           <p className="text-[11px] text-stone-400 leading-snug">
@@ -1023,7 +897,10 @@ export const SubArchQuestOverlay: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-stone-800/80 text-center text-xs font-semibold text-stone-200 group-hover:text-amber-200">
+                      <div
+                        className="pt-3 text-center text-xs font-semibold text-stone-200 group-hover:text-amber-200"
+                        style={{ borderTop: '1px solid var(--sanctum-stone-bevel)' }}
+                      >
                         {isUnlocked
                           ? questState.lang === 'es'
                             ? 'CLEARED · Ver Relicario'

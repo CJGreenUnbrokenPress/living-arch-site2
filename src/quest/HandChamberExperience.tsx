@@ -24,6 +24,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { SanctumEngineIcon, SanctumShardBadge } from '../components/SanctumEmblems';
 import { FoundryFlywheelCathodeScreen, PendulumGearsCathodeScreen } from './HandCathodeScreens';
 import { handChamberSoundscape } from './handChamberSoundscape';
 import {
@@ -773,13 +774,16 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
             <span>{copy.backToBoiler}</span>
           </button>
 
-          <div className="min-w-0">
-            <h2 className="font-display text-sm sm:text-lg font-bold text-amber-100 truncate">
-              🛠️ {isShutterView ? copy.shutterTitle : copy.chamberTitle}
-            </h2>
-            <p className="text-[11px] text-stone-400 truncate hidden sm:block">
-              {isShutterView ? copy.shutterSubtitle : copy.chamberSubtitle}
-            </p>
+          <div className="min-w-0 flex items-center gap-2.5">
+            <SanctumEngineIcon engine="hand" className="w-7 h-7 shrink-0" />
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-lg font-bold text-[#FBBF24] truncate">
+                {isShutterView ? copy.shutterTitle : copy.chamberTitle}
+              </h2>
+              <p className="text-[11px] text-stone-400 truncate hidden sm:block">
+                {isShutterView ? copy.shutterSubtitle : copy.chamberSubtitle}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -1458,12 +1462,18 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
       {subView === 'RELIQUARY' && (
         <div className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
           <section className="w-full max-w-2xl rounded-2xl bg-[#161418]/95 border-2 border-[#e5c158]/80 p-6 sm:p-8 space-y-6 text-center shadow-[0_24px_64px_rgba(0,0,0,0.78)]">
-            <div className="space-y-2">
-              <p className="text-xs font-mono font-bold text-[#e5c158] inline-flex items-center gap-1.5 justify-center">
-                <ShieldCheck className="w-4 h-4" />
-                <span>{copy.reliquaryClearedBadge}</span>
-              </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-amber-50">
+            <div className="space-y-3">
+              <div className="flex justify-center">
+                <SanctumShardBadge
+                  engine="hand"
+                  label={copy.reliquaryClearedBadge}
+                  active
+                />
+              </div>
+              <div className="flex justify-center">
+                <SanctumEngineIcon engine="hand" className="w-16 h-16" />
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#FBBF24]">
                 {copy.reliquaryTitle}
               </h3>
               <p className="text-sm text-stone-300">{copy.reliquarySubtitle}</p>
