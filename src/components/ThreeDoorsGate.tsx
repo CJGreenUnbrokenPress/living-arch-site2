@@ -332,9 +332,9 @@ export const ThreeDoorsGate: React.FC = () => {
 
   return (
     <>
-      {/* Compact Horizontal Three Doors Gate Bar (Canonical Obsidian Sanctum Standard) */}
+      {/* Monumental Three Doors World Engine Gate (Canonical Obsidian Sanctum Standard) */}
       <div
-        className="w-full max-w-4xl mx-auto rounded-xl p-3.5 sm:p-4 space-y-3 shadow-[0_14px_36px_rgba(0,0,0,0.58)]"
+        className="w-full max-w-5xl mx-auto rounded-2xl p-4 sm:p-6 space-y-4 shadow-[0_18px_48px_rgba(0,0,0,0.68)]"
         style={{
           background:
             'linear-gradient(180deg, var(--sanctum-stone-mid) 0%, var(--sanctum-obsidian-bg) 100%)',
@@ -343,12 +343,12 @@ export const ThreeDoorsGate: React.FC = () => {
         aria-label="The Three Doors World Engine Gate"
       >
         <div
-          className="flex flex-wrap items-center justify-between gap-2 pb-2"
+          className="flex flex-wrap items-center justify-between gap-2 pb-3"
           style={{ borderBottom: '1px solid var(--sanctum-stone-bevel)' }}
         >
-          <div className="flex items-center gap-2 text-left">
+          <div className="flex items-center gap-2.5 text-left">
             <KeyRound className="w-4 h-4 text-[#FBBF24] shrink-0" />
-            <h2 className="font-display text-xs sm:text-sm font-bold tracking-wider text-amber-100">
+            <h2 className="font-display text-sm sm:text-base font-bold tracking-wider text-amber-100">
               THE THREE DOORS — WORLD ENGINE GATE
             </h2>
           </div>
@@ -363,8 +363,8 @@ export const ThreeDoorsGate: React.FC = () => {
           </div>
         </div>
 
-        {/* Three Side-by-Side Sanctum Arch Door Cards (Stack Cleanly on Narrow Mobile Viewports) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 items-stretch">
+        {/* Three Side-by-Side Monumental Sanctum Stone-Arch Doorways */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch pt-1">
           {DOORS.map((door) => {
             const configured = isDoorConfigured(door.id);
             const isUnlocked = configured && unlockedDoors[door.id];
@@ -374,59 +374,49 @@ export const ThreeDoorsGate: React.FC = () => {
                 key={door.id}
                 type="button"
                 onClick={() => openDoor(door.id)}
-                className={`sanctum-doorway-card ${token.cardModifier} ${
-                  isUnlocked ? 'sanctum-doorway-card--unlocked' : ''
-                } group relative text-left p-3 min-h-[88px] rounded-xl cursor-pointer select-none flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                className={`sanctum-engine-door ${token.doorClass} sanctum-engine-door--monument group text-center gap-4 select-none focus-visible:outline-2 focus-visible:outline-amber-400 ${
                   !configured ? 'opacity-90 hover:opacity-100' : ''
                 }`}
               >
-                <div className="shrink-0 transition-transform duration-150 group-hover:scale-105">
+                <div className="relative z-10 w-full flex items-center justify-center pt-1">
                   <SanctumArchDoorway
                     engine={door.id}
                     unlocked={isUnlocked}
                     dormant={!configured}
-                    className="w-14 h-[72px] sm:w-[60px] sm:h-[76px]"
+                    className="w-48 sm:w-52 md:w-full md:max-w-[228px] aspect-[220/296]"
                   />
                 </div>
 
-                <div className="min-w-0 flex-1 space-y-0.5 pointer-events-none">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span
-                      className="font-display text-xs sm:text-sm font-bold truncate"
-                      style={{ color: configured ? token.glowVar : '#cbd5e1' }}
-                    >
-                      {door.cardTitle}
-                    </span>
+                <div className="relative z-10 w-full space-y-1.5 pt-2 border-t border-white/10 pointer-events-none">
+                  <span
+                    className="block font-display text-base sm:text-lg font-bold leading-tight tracking-wide"
+                    style={{ color: configured ? token.glowVar : '#e2e8f0' }}
+                  >
+                    {door.cardTitle}
+                  </span>
+                  <p className="text-xs font-mono text-slate-300">
+                    {door.subLabel} · {door.domainLabel}
+                  </p>
+                  <div className="pt-1 flex items-center justify-center gap-1.5">
                     {isUnlocked ? (
                       <span
-                        className="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold tracking-wide whitespace-nowrap shrink-0 text-[#0B0D13]"
+                        className="px-2.5 py-0.5 rounded font-mono text-[11px] font-bold tracking-wide whitespace-nowrap text-[#0B0D13]"
                         style={{ backgroundColor: token.glowVar }}
                       >
-                        UNLOCKED
+                        UNLOCKED · OPEN PORTAL
                       </span>
                     ) : (
-                      <Lock
-                        className="w-3.5 h-3.5 shrink-0 transition-colors"
-                        style={{ color: configured ? token.glowVar : '#64748b' }}
-                      />
+                      <span
+                        className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium"
+                        style={{ color: configured ? '#fef08a' : '#94a3b8' }}
+                      >
+                        <Lock className="w-3.5 h-3.5 shrink-0" />
+                        <span>
+                          {configured ? 'Active Gate · Enter Key Phrase' : 'LOCKED / AWAITING CLUE'}
+                        </span>
+                      </span>
                     )}
                   </div>
-                  <p className="text-[11px] font-mono text-slate-200 truncate">{door.subLabel}</p>
-                  <p
-                    className={`text-[10.5px] font-mono truncate ${
-                      isUnlocked
-                        ? 'text-[#FBBF24]'
-                        : configured
-                          ? 'text-slate-300 font-sans text-[11px]'
-                          : 'text-slate-400'
-                    }`}
-                  >
-                    {isUnlocked
-                      ? 'Gate Unsealed · Open Portal'
-                      : configured
-                        ? `${door.domainLabel} · Active Gate`
-                        : 'LOCKED / AWAITING CLUE'}
-                  </p>
                 </div>
               </button>
             );
@@ -464,7 +454,7 @@ export const ThreeDoorsGate: React.FC = () => {
               }}
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                {renderDoorEmblem(activeDoor.id, 'w-12 h-12 shrink-0')}
+                {renderDoorEmblem(activeDoor.id, 'sanctum-icon--modal shrink-0')}
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
                     <span>{activeDoor.domainLabel}</span>

@@ -14,6 +14,7 @@ import {
   Copy,
   ExternalLink,
   Flame,
+  Moon,
   RotateCcw,
   ShieldCheck,
   Snowflake,
@@ -21,7 +22,11 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { SanctumEngineIcon, SanctumShardBadge } from '../components/SanctumEmblems';
+import {
+  SanctumDecoyIcon,
+  SanctumEngineIcon,
+  SanctumShardBadge,
+} from '../components/SanctumEmblems';
 import { GothicArchCathodeScreen, ShutterClockCathodeScreen } from './HeartCathodeScreens';
 import { heartChamberSoundscape } from './heartChamberSoundscape';
 import {
@@ -204,7 +209,7 @@ const HEART_COPY: Record<QuestLang, HeartChamberCopy> = {
     copyShardBtn: 'Copy Heart Shard III / Copiar Fragmento III',
     copiedShardBtn: 'Copied Heart Shard III!',
     convergenceBanner:
-      '❤️ ALL THREE WORLDS ECHO AS ONE: Carry HRT1 (Brain Blaster) + HRT2 (Evo Crush) + HRT3 (The Living Arch) to the Forge of the Heart at https://unbrokenpress.com/#sanctum to mint your Master HEART ENGINE KEY!',
+      'ALL THREE WORLDS ECHO AS ONE: Carry HRT1 (Brain Blaster) + HRT2 (Evo Crush) + HRT3 (The Living Arch) to the Forge of the Heart at https://unbrokenpress.com/#sanctum to mint your Master HEART ENGINE KEY!',
     sanctumBridgeBtn: 'Travel to the Forge of the Heart (unbrokenpress.com)',
     revisitChamberBtn: 'Inspect Kintsugi Hearth',
   },
@@ -293,7 +298,7 @@ const HEART_COPY: Record<QuestLang, HeartChamberCopy> = {
     copyShardBtn: 'Copiar Fragmento III / Copy Heart Shard III',
     copiedShardBtn: '¡Fragmento del Corazón III Copiado!',
     convergenceBanner:
-      '❤️ LOS TRES MUNDOS RESUENAN COMO UNO: Lleva HRT1 (Brain Blaster) + HRT2 (Evo Crush) + HRT3 (El Arco Viviente) a la Forja del Corazón en https://unbrokenpress.com/#sanctum para acuñar tu LLAVE MAESTRA DEL MOTOR DEL CORAZÓN.',
+      'LOS TRES MUNDOS RESUENAN COMO UNO: Lleva HRT1 (Brain Blaster) + HRT2 (Evo Crush) + HRT3 (El Arco Viviente) a la Forja del Corazón en https://unbrokenpress.com/#sanctum para acuñar tu LLAVE MAESTRA DEL MOTOR DEL CORAZÓN.',
     sanctumBridgeBtn: 'Viajar a la Forja del Corazón (unbrokenpress.com)',
     revisitChamberBtn: 'Inspeccionar Hogar Kintsugi',
   },
@@ -723,7 +728,7 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
           </button>
 
           <div className="min-w-0 flex items-center gap-2.5">
-            <SanctumEngineIcon engine="heart" className="w-7 h-7 shrink-0" />
+            <SanctumEngineIcon engine="heart" className="sanctum-icon--header shrink-0" />
             <div className="min-w-0">
               <h2 className="font-display text-sm sm:text-lg font-bold text-[#FB7185] truncate">
                 {isDetourView ? copy.detourTitle : copy.chamberTitle}
@@ -739,13 +744,14 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
           <button
             type="button"
             onClick={onToggleCalmLights}
-            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               questState.calmLights
                 ? 'bg-amber-950/60 border-[#e5c158]/70 text-amber-200'
                 : 'bg-[#1a1820] border-stone-700 text-stone-300 hover:text-white'
             }`}
           >
-            🌙 {questState.calmLights ? copy.calmLightsOn : copy.calmLightsOff}
+            <Moon className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+            <span>{questState.calmLights ? copy.calmLightsOn : copy.calmLightsOff}</span>
           </button>
 
           <button
@@ -1057,8 +1063,9 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
                 {/* Returning Mason's Whisper (unlocked when returning via Warm Crimson Arch in Part B) */}
                 {whisperUnlocked && (
                   <div className="p-3.5 rounded-xl bg-rose-950/45 border border-rose-500/70 space-y-1">
-                    <p className="text-[11px] font-mono font-semibold text-rose-300">
-                      ❤️ {copy.whisperBannerTitle}
+                    <p className="text-[11px] font-mono font-semibold text-rose-300 inline-flex items-center gap-1.5">
+                      <SanctumEngineIcon engine="heart" className="sanctum-icon--badge shrink-0" />
+                      <span>{copy.whisperBannerTitle}</span>
                     </p>
                     <p className="text-xs sm:text-sm font-serif italic text-amber-100">
                       &ldquo;{copy.whisperQuote}&rdquo;
@@ -1157,7 +1164,7 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
                     <p className="text-xs text-stone-400">{copy.beat2SelectHint}</p>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end pt-1">
                     {(
                       [
                         {
@@ -1165,18 +1172,21 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
                           title: copy.archLeftTitle,
                           sub: copy.archLeftSub,
                           isCenter: false,
+                          decoyVariant: 'rift' as const,
                         },
                         {
                           choice: 'center' as const,
                           title: copy.archCenterTitle,
                           sub: copy.archCenterSub,
                           isCenter: true,
+                          decoyVariant: null,
                         },
                         {
                           choice: 'right' as const,
                           title: copy.archRightTitle,
                           sub: copy.archRightSub,
                           isCenter: false,
+                          decoyVariant: 'shaft' as const,
                         },
                       ] as const
                     ).map((arch) => {
@@ -1186,34 +1196,54 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
                         selectedFracture === 'III' &&
                         selectedAlloy === 'kintsugi_gold';
 
+                      if (arch.isCenter) {
+                        return (
+                          <button
+                            key={arch.choice}
+                            type="button"
+                            disabled={!ready}
+                            onClick={() => handleEnterArchway(arch.choice)}
+                            className={`sanctum-engine-door engine-heart text-center gap-3 ${
+                              !ready ? 'opacity-45 cursor-not-allowed' : ''
+                            } ${attuned ? 'ring-2 ring-[#fde047]' : ''}`}
+                          >
+                            <SanctumEngineIcon engine="heart" />
+                            <div className="relative z-10 space-y-1">
+                              <p className="font-display text-sm font-bold text-[#FB7185]">
+                                {arch.title}
+                              </p>
+                              <p className="text-[11px] text-stone-300">{arch.sub}</p>
+                            </div>
+                            <span className="relative z-10 text-xs font-mono text-amber-300">
+                              {ready ? 'Step Through →' : 'Select Fracture & Alloy'}
+                            </span>
+                          </button>
+                        );
+                      }
+
+                      const decoyCls =
+                        arch.decoyVariant === 'rift'
+                          ? 'sanctum-decoy-rift'
+                          : 'sanctum-decoy-shaft';
+
                       return (
                         <button
                           key={arch.choice}
                           type="button"
                           disabled={!ready}
                           onClick={() => handleEnterArchway(arch.choice)}
-                          className={`p-4 rounded-xl border text-left flex flex-col justify-between gap-3 transition-all duration-150 ${
-                            !ready
-                              ? 'bg-[#101015] border-stone-800/80 opacity-50 cursor-not-allowed'
-                              : arch.isCenter
-                                ? attuned
-                                  ? 'bg-gradient-to-b from-rose-950/75 via-[#241418] to-[#141117] border-[#fde047] shadow-[0_0_24px_rgba(244,63,94,0.28)] cursor-pointer hover:-translate-y-0.5'
-                                  : 'bg-gradient-to-b from-rose-950/40 via-[#1a1418] to-[#131116] border-rose-800/80 hover:border-rose-400 cursor-pointer hover:-translate-y-0.5'
-                                : 'bg-[#14151b] border-stone-700 hover:border-stone-500 cursor-pointer hover:-translate-y-0.5'
+                          className={`sanctum-decoy-door ${decoyCls} text-center gap-3 ${
+                            !ready ? 'opacity-45 cursor-not-allowed' : ''
                           }`}
                         >
-                          <div className="space-y-1">
-                            <p
-                              className={`font-display text-sm font-bold ${
-                                arch.isCenter ? 'text-rose-200' : 'text-stone-200'
-                              }`}
-                            >
-                              {arch.isCenter ? '❤️ ' : ''}
+                          <SanctumDecoyIcon variant={arch.decoyVariant ?? 'rift'} />
+                          <div className="relative z-10 space-y-1">
+                            <p className="font-display text-sm font-bold text-slate-200">
                               {arch.title}
                             </p>
                             <p className="text-[11px] text-stone-400">{arch.sub}</p>
                           </div>
-                          <span className="text-[11px] font-mono text-amber-300/90">
+                          <span className="relative z-10 text-[11px] font-mono opacity-80">
                             {ready ? '→' : '—'}
                           </span>
                         </button>
@@ -1253,9 +1283,9 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
             <div className="space-y-3 pt-2 border-t border-stone-800">
               <p className="text-xs font-semibold text-stone-300">{copy.detourChooseHeading}</p>
 
-              {/* EXACTLY TWO ONWARD DOORS (Universal Color + Iconology Grammar) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-                {/* Door 1: Warm Harmonic Crimson Arch (Pulse-Heart & Ember Crest) */}
+              {/* EXACTLY TWO ONWARD DOORS (Main Engine I Heart Door vs Decoy Route A Drift Passage) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end pt-1">
+                {/* Door 1: Main Engine I Warm Harmonic Crimson Arch */}
                 <button
                   type="button"
                   onClick={() => {
@@ -1263,70 +1293,37 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
                     setWhisperUnlocked(true);
                     setSubView('HEARTH');
                   }}
-                  className="group text-left rounded-xl bg-gradient-to-b from-rose-950/65 via-[#221216] to-[#141115] border-2 border-rose-500/80 hover:border-[#fde047] p-5 flex flex-col justify-between gap-4 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                  className="sanctum-engine-door engine-heart group text-center gap-3.5"
                 >
-                  <div className="space-y-3">
-                    <svg viewBox="0 0 64 64" className="w-14 h-14 mx-auto" fill="none" aria-hidden="true">
-                      <circle cx="32" cy="32" r="28" fill="#1e0f13" stroke="#f87171" strokeWidth="2.2" />
-                      <path
-                        d="M32 48 L16 33 C12.5 29 13.5 22 18.5 19.5 C23 17 28.5 19 32 23.5 C35.5 19 41 17 45.5 19.5 C50.5 22 51.5 29 48 33 Z"
-                        fill="#7f1d1d"
-                        stroke="#fca5a5"
-                        strokeWidth="2"
-                      />
-                      <path
-                        d="M32 25 C35 30 36 34 32 40 C28 34 29 30 32 25 Z"
-                        fill="#f59e0b"
-                        stroke="#fef08a"
-                        strokeWidth="1.2"
-                      />
-                    </svg>
-                    <div className="text-center space-y-1">
-                      <h4 className="font-display text-base font-bold text-rose-200">
-                        {copy.doorCrimsonTitle}
-                      </h4>
-                      <p className="text-xs font-mono text-amber-200/90">{copy.doorCrimsonSub}</p>
-                    </div>
+                  <SanctumEngineIcon engine="heart" />
+                  <div className="relative z-10 text-center space-y-1">
+                    <h4 className="font-display text-base font-bold text-[#FB7185]">
+                      {copy.doorCrimsonTitle}
+                    </h4>
+                    <p className="text-xs font-mono text-amber-200/90">{copy.doorCrimsonSub}</p>
                   </div>
-                  <p className="text-xs text-stone-300 text-center pt-2 border-t border-rose-900/60">
+                  <p className="relative z-10 w-full text-xs text-stone-300 text-center pt-2 border-t border-white/10">
                     {copy.doorCrimsonCrest}
                   </p>
                 </button>
 
-                {/* Door 2: Cold Discordant Slate Arch (Inverted Hybrid Crest) */}
+                {/* Door 2: Decoy Route A Cold Discordant Slate Passage */}
                 <button
                   type="button"
                   onClick={() => {
                     heartChamberSoundscape.playAlloySelect(false);
                     setSubView('SUN_SHORN_OVERLOOK');
                   }}
-                  className="group text-left rounded-xl bg-gradient-to-b from-slate-900/90 via-[#151a24] to-[#10131a] border-2 border-slate-600/80 hover:border-blue-400/80 p-5 flex flex-col justify-between gap-4 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                  className="sanctum-decoy-door sanctum-decoy-rift group text-center gap-3.5"
                 >
-                  <div className="space-y-3">
-                    <svg viewBox="0 0 64 64" className="w-14 h-14 mx-auto" fill="none" aria-hidden="true">
-                      <polygon
-                        points="32,6 58,32 32,58 6,32"
-                        fill="#0f172a"
-                        stroke="#64748b"
-                        strokeWidth="2.2"
-                      />
-                      {/* Inverted Hybrid Broken Crest */}
-                      <path
-                        d="M20 24 L32 44 L44 24 M18 32 H46 M32 14 V50"
-                        stroke="#94a3b8"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="32" cy="32" r="5" fill="#1e293b" stroke="#60a5fa" strokeWidth="1.6" />
-                    </svg>
-                    <div className="text-center space-y-1">
-                      <h4 className="font-display text-base font-bold text-slate-200">
-                        {copy.doorSlateTitle}
-                      </h4>
-                      <p className="text-xs font-mono text-slate-400">{copy.doorSlateSub}</p>
-                    </div>
+                  <SanctumDecoyIcon variant="rift" />
+                  <div className="relative z-10 text-center space-y-1">
+                    <h4 className="font-display text-base font-bold text-slate-200">
+                      {copy.doorSlateTitle}
+                    </h4>
+                    <p className="text-xs font-mono text-slate-400">{copy.doorSlateSub}</p>
                   </div>
-                  <p className="text-xs text-slate-400 text-center pt-2 border-t border-slate-800">
+                  <p className="relative z-10 w-full text-xs text-slate-400 text-center pt-2 border-t border-slate-800">
                     {copy.doorSlateCrest}
                   </p>
                 </button>
@@ -1404,7 +1401,7 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
                 ) : (
                   <>
                     <Copy className="w-4 h-4" />
-                    <span>📋 {copy.copyShardBtn}</span>
+                    <span>{copy.copyShardBtn}</span>
                   </>
                 )}
               </button>
@@ -1413,7 +1410,7 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
             {/* Glowing Three-World Convergence Banner */}
             <div className="p-5 rounded-xl bg-gradient-to-br from-rose-950/60 via-[#221614] to-[#1a1510] border border-rose-500/70 space-y-3">
               <div className="flex items-center justify-center gap-2 text-rose-200">
-                <CheckCircle2 className="w-5 h-5 text-[#fde047] shrink-0" />
+                <SanctumEngineIcon engine="heart" className="sanctum-icon--badge shrink-0" />
                 <span className="font-mono text-xs font-semibold text-amber-200">
                   HRT1 + HRT2 + HRT3 → FORGE OF THE HEART
                 </span>

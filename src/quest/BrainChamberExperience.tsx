@@ -19,13 +19,18 @@ import {
   Compass,
   Copy,
   ExternalLink,
+  Moon,
   RotateCcw,
   Sparkles,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
-import { SanctumEngineIcon, SanctumShardBadge } from '../components/SanctumEmblems';
+import {
+  SanctumDecoyIcon,
+  SanctumEngineIcon,
+  SanctumShardBadge,
+} from '../components/SanctumEmblems';
 import {
   AstrolabeHandsCathodeScreen,
   CelestialOrreryCathodeScreen,
@@ -260,9 +265,9 @@ const BRAIN_COPY: Record<
     reliquarySubtitle:
       'The Navigator’s Astrolabe settles into serene harmonic balance. Your third Living Arch keystone shard has been forged.',
     shardLabel: 'Minted Brain Shard III (SHA-256 Verified)',
-    copyShardCta: '📋 Copy Brain Shard III',
-    copiedShardCta: '✓ Brain Shard III Copied',
-    convergenceHeading: '🧠 THE THIRD ENGINE AWAKENS',
+    copyShardCta: 'Copy Brain Shard III',
+    copiedShardCta: 'Brain Shard III Copied',
+    convergenceHeading: 'THE THIRD ENGINE AWAKENS',
     convergenceBody:
       'Carry BRN1 (Brain Blaster) + BRN2 (Evo Crush) + BRN3 (The Living Arch) to Sub-Vault III: The Forge of the Brain at unbrokenpress.com/#sanctum to unlock ALL THREE MASTER KEYS and open the 41-Treasure Candy Shop!',
     bridgeButton: 'Cross to Sub-Vault III: The Forge of the Brain',
@@ -371,9 +376,9 @@ const BRAIN_COPY: Record<
     reliquarySubtitle:
       'El Astrolabio del Navegante alcanza un equilibrio armónico sereno. Tu tercer fragmento angular de El Arco Viviente ha sido forjado.',
     shardLabel: 'Fragmento del Cerebro III Acuñado (SHA-256 Verificado)',
-    copyShardCta: '📋 Copiar Fragmento III',
-    copiedShardCta: '✓ Fragmento III Copiado',
-    convergenceHeading: '🧠 DESPIERTA EL TERCER MOTOR',
+    copyShardCta: 'Copiar Fragmento III',
+    copiedShardCta: 'Fragmento III Copiado',
+    convergenceHeading: 'DESPIERTA EL TERCER MOTOR',
     convergenceBody:
       'Lleva BRN1 (Brain Blaster) + BRN2 (Evo Crush) + BRN3 (El Arco Viviente) a la Sub-Bóveda III: La Forja del Cerebro en unbrokenpress.com/#sanctum para desbloquear LAS TRES LLAVES MAESTRAS y abrir la Tienda de 41 Tesoros.',
     bridgeButton: 'Cruzar a Sub-Bóveda III: La Forja del Cerebro',
@@ -879,7 +884,7 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
             <span>{copy.backToBoiler}</span>
           </button>
           <div className="min-w-0 flex items-center gap-2.5">
-            <SanctumEngineIcon engine="brain" className="w-7 h-7 shrink-0" />
+            <SanctumEngineIcon engine="brain" className="sanctum-icon--header shrink-0" />
             <div className="min-w-0">
               <h2 className="font-display text-sm sm:text-lg font-bold text-[#22D3EE] truncate">
                 {copy.chamberTitle}
@@ -895,13 +900,14 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
           <button
             type="button"
             onClick={onToggleCalmLights}
-            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               questState.calmLights
                 ? 'bg-cyan-950/70 border-cyan-400/70 text-cyan-100'
                 : 'bg-[#131a26] border-slate-700 text-slate-300 hover:text-white'
             }`}
           >
-            🌙 {questState.calmLights ? copy.calmOn : copy.calmOff}
+            <Moon className="w-3.5 h-3.5 text-cyan-300 shrink-0" aria-hidden="true" />
+            <span>{questState.calmLights ? copy.calmOn : copy.calmOff}</span>
           </button>
 
           <button
@@ -1010,7 +1016,7 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
             {/* Grand Sanctum Finale Convergence Banner */}
             <div className="rounded-xl bg-gradient-to-r from-[#1a1409]/95 via-[#0d2232]/95 to-[#1a1409]/95 border border-[#e5c158]/75 p-5 space-y-3 text-left sm:text-center">
               <p className="font-display text-base sm:text-lg font-bold text-[#fde047] flex items-center justify-start sm:justify-center gap-2">
-                <Sparkles className="w-4 h-4 text-cyan-300 shrink-0" />
+                <SanctumEngineIcon engine="brain" className="sanctum-icon--sm shrink-0" />
                 <span>{copy.convergenceHeading}</span>
               </p>
               <p className="text-xs sm:text-sm text-amber-50/95 leading-relaxed max-w-2xl mx-auto">
@@ -1066,9 +1072,9 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
 
             <p className="text-xs font-semibold text-slate-200">{copy.galleryPrompt}</p>
 
-            {/* EXACTLY TWO ONWARD DOORS (Universal Color + Iconology Grammar) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Door 1: Warm Harmonic Electric-Cobalt Arch (Synapse-Crown & Compass-Eye Crest) */}
+            {/* EXACTLY TWO ONWARD DOORS (Main Engine III Brain Door vs Decoy Route A Drift Passage) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end pt-1">
+              {/* Door 1: Main Engine III Electric-Cobalt Synapse-Crown Door */}
               <button
                 type="button"
                 onClick={() => {
@@ -1076,14 +1082,14 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
                   setShowWhisperBanner(true);
                   setSubRoom('astrolabe');
                 }}
-                className="group text-left rounded-xl bg-gradient-to-b from-cyan-950/55 via-[#0d1c2b] to-[#09111b] border border-cyan-500/75 hover:border-teal-300 p-5 space-y-4 transition-all hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="sanctum-engine-door engine-brain group text-center gap-3 focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <BrainDoorCrest harmonic className="w-16 h-16 shrink-0" />
-                  <span className="text-[11px] font-mono text-[#e5c158]">0° · HARMONIC</span>
-                </div>
-                <div className="space-y-1.5">
-                  <h4 className="font-display text-base font-bold text-cyan-200 group-hover:text-cyan-100">
+                <span className="relative z-10 text-[10.5px] font-mono text-[#e5c158]">
+                  0° · HARMONIC
+                </span>
+                <SanctumEngineIcon engine="brain" />
+                <div className="relative z-10 space-y-1">
+                  <h4 className="font-display text-base font-bold text-[#22D3EE] group-hover:text-cyan-100">
                     {copy.doorHarmonicTitle}
                   </h4>
                   <p className="text-[11px] font-mono text-teal-300/90">
@@ -1091,25 +1097,25 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
                   </p>
                   <p className="text-xs text-slate-300 leading-relaxed">{copy.doorHarmonicSub}</p>
                 </div>
-                <div className="pt-2 border-t border-cyan-900/60 text-xs font-semibold text-cyan-200">
+                <div className="relative z-10 w-full pt-2 border-t border-white/10 text-xs font-semibold text-cyan-200">
                   {copy.enterArchCta} →
                 </div>
               </button>
 
-              {/* Door 2: Cold Discordant Slate Arch (Inverted Hybrid Crest) */}
+              {/* Door 2: Decoy Route A Cold Discordant Slate Passage */}
               <button
                 type="button"
                 onClick={() => {
                   brainChamberSoundscape.playAstrolabeClick(0);
                   setSubRoom('scroll_alcove');
                 }}
-                className="group text-left rounded-xl bg-gradient-to-b from-slate-900/80 via-[#12161f] to-[#0b0e14] border border-slate-700 hover:border-slate-500 p-5 space-y-4 transition-all hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-slate-400"
+                className="sanctum-decoy-door sanctum-decoy-rift group text-center gap-3 focus-visible:outline-2 focus-visible:outline-slate-400"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <BrainDoorCrest harmonic={false} className="w-16 h-16 shrink-0" />
-                  <span className="text-[11px] font-mono text-slate-500">180° · SLATE</span>
-                </div>
-                <div className="space-y-1.5">
+                <span className="relative z-10 text-[10.5px] font-mono text-slate-400">
+                  180° · SLATE
+                </span>
+                <SanctumDecoyIcon variant="rift" />
+                <div className="relative z-10 space-y-1">
                   <h4 className="font-display text-base font-bold text-slate-200">
                     {copy.doorDiscordantTitle}
                   </h4>
@@ -1120,7 +1126,7 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
                     {copy.doorDiscordantSub}
                   </p>
                 </div>
-                <div className="pt-2 border-t border-slate-800 text-xs font-semibold text-slate-300">
+                <div className="relative z-10 w-full pt-2 border-t border-slate-800 text-xs font-semibold text-slate-300">
                   {copy.enterArchCta} →
                 </div>
               </button>
@@ -1610,50 +1616,42 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
                   <p className="text-xs font-mono text-slate-400 uppercase tracking-wider">
                     {copy.archwaysHeading}
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                    {/* West Archway (Detour) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    {/* West Archway (Decoy Route A — Drift Passage) */}
                     <button
                       type="button"
                       onClick={() => handleEnterArchway('west')}
-                      className="rounded-xl bg-[#0e131d] hover:bg-[#141c2b] border border-slate-700/90 hover:border-slate-500 p-4 text-center space-y-3 transition-all cursor-pointer"
+                      className="sanctum-decoy-door sanctum-decoy-rift text-center gap-3"
                     >
-                      <div className="flex justify-center">
-                        <BrainDoorCrest harmonic={false} className="w-12 h-12" />
-                      </div>
-                      <div className="space-y-1">
+                      <SanctumDecoyIcon variant="rift" />
+                      <div className="relative z-10 space-y-1">
                         <p className="font-display text-sm font-bold text-slate-200">
                           {copy.archWestTitle}
                         </p>
                         <p className="text-[11px] text-slate-400">{copy.archWestSub}</p>
                       </div>
-                      <p className="text-xs font-semibold text-slate-300">{copy.enterArchCta} →</p>
+                      <p className="relative z-10 text-xs font-semibold text-slate-300">
+                        {copy.enterArchCta} →
+                      </p>
                     </button>
 
-                    {/* Central Electric-Cobalt Synapse-Crown Archway (True Exit when Attuned) */}
+                    {/* Central Main Engine III Electric-Cobalt Synapse-Crown Archway (True Exit when Attuned) */}
                     <button
                       type="button"
                       onClick={() => handleEnterArchway('center')}
                       disabled={minting}
-                      className={`rounded-xl p-4 text-center space-y-3 transition-all cursor-pointer border ${
-                        axiomsAttuned
-                          ? 'bg-gradient-to-b from-cyan-900/60 via-[#0d2236] to-[#0a1624] border-cyan-300 shadow-[0_0_28px_rgba(34,211,238,0.28)] hover:-translate-y-0.5'
-                          : 'bg-[#0e1522] hover:bg-[#131d2f] border-cyan-900/70 hover:border-cyan-700'
+                      className={`sanctum-engine-door engine-brain text-center gap-3 ${
+                        axiomsAttuned ? 'ring-2 ring-cyan-300' : ''
                       }`}
                     >
-                      <div className="flex justify-center">
-                        <BrainDoorCrest harmonic className="w-14 h-14" />
-                      </div>
-                      <div className="space-y-1">
-                        <p
-                          className={`font-display text-sm font-bold ${
-                            axiomsAttuned ? 'text-cyan-100' : 'text-cyan-200/80'
-                          }`}
-                        >
+                      <SanctumEngineIcon engine="brain" />
+                      <div className="relative z-10 space-y-1">
+                        <p className="font-display text-sm font-bold text-[#22D3EE]">
                           {copy.archCenterTitle}
                         </p>
                         <p
                           className={`text-[11px] ${
-                            axiomsAttuned ? 'text-[#fde047]' : 'text-slate-400'
+                            axiomsAttuned ? 'text-[#fde047]' : 'text-slate-300'
                           }`}
                         >
                           {axiomsAttuned
@@ -1661,31 +1659,27 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
                             : copy.archCenterSubUnaligned}
                         </p>
                       </div>
-                      <p
-                        className={`text-xs font-semibold ${
-                          axiomsAttuned ? 'text-cyan-200' : 'text-slate-300'
-                        }`}
-                      >
+                      <p className="relative z-10 text-xs font-semibold text-cyan-200">
                         {copy.enterArchCta} →
                       </p>
                     </button>
 
-                    {/* East Archway (Detour) */}
+                    {/* East Archway (Decoy Route B — Service Shaft) */}
                     <button
                       type="button"
                       onClick={() => handleEnterArchway('east')}
-                      className="rounded-xl bg-[#0e131d] hover:bg-[#141c2b] border border-slate-700/90 hover:border-slate-500 p-4 text-center space-y-3 transition-all cursor-pointer"
+                      className="sanctum-decoy-door sanctum-decoy-shaft text-center gap-3"
                     >
-                      <div className="flex justify-center">
-                        <BrainDoorCrest harmonic={false} className="w-12 h-12" />
-                      </div>
-                      <div className="space-y-1">
+                      <SanctumDecoyIcon variant="shaft" />
+                      <div className="relative z-10 space-y-1">
                         <p className="font-display text-sm font-bold text-slate-200">
                           {copy.archEastTitle}
                         </p>
                         <p className="text-[11px] text-slate-400">{copy.archEastSub}</p>
                       </div>
-                      <p className="text-xs font-semibold text-slate-300">{copy.enterArchCta} →</p>
+                      <p className="relative z-10 text-xs font-semibold text-slate-300">
+                        {copy.enterArchCta} →
+                      </p>
                     </button>
                   </div>
                 </div>

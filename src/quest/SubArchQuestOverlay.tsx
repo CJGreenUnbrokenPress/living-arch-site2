@@ -14,20 +14,25 @@ import {
   CheckCircle2,
   ExternalLink,
   Flame,
+  Hammer,
   KeyRound,
   Lock,
+  Moon,
   Play,
   Unlock,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
+import { ForgeEmberCanvas } from '../components/ForgeEmberCanvas';
 import {
   SANCTUM_ENGINE_TOKENS,
   SanctumArchDoorway,
   SanctumEngineIcon,
   SanctumShardBadge,
 } from '../components/SanctumEmblems';
+import { UnbrokenPressLogo } from '../components/UnbrokenPressLogo';
+import { BRAND_CONFIG } from '../config/brandConfig';
 import { boilerSoundscape } from './boilerSoundscape';
 import { BrainChamberExperience } from './BrainChamberExperience';
 import { HandChamberExperience } from './HandChamberExperience';
@@ -443,7 +448,7 @@ export const SubArchQuestOverlay: React.FC = () => {
         className="fixed bottom-14 left-3 lg:bottom-3 lg:left-3 z-40 px-3 py-1.5 rounded-lg bg-[#161519]/95 hover:bg-[#231f18] border border-[#e5c158]/55 hover:border-[#fde047] text-[#e5c158] text-xs font-medium shadow-[0_6px_20px_rgba(0,0,0,0.55)] transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-amber-300"
         title={copy.cornerToggleLabel}
       >
-        <span aria-hidden="true">⚒️</span>
+        <Hammer className="w-3.5 h-3.5 text-[#e5c158] shrink-0" aria-hidden="true" />
         <span>{copy.cornerToggleLabel}</span>
         {solvedTotal > 0 && (
           <span className="font-mono tabular-nums text-[11px] text-amber-200/90">
@@ -482,15 +487,15 @@ export const SubArchQuestOverlay: React.FC = () => {
   // =========================================================================
   if (viewMode === 'CURTAIN') {
     const curtainCopy = QUEST_COPY.en;
-    const sockets: Array<{ id: WorldEngineId; icon: string; label: string }> = [
-      { id: 'heart', icon: '❤', label: curtainCopy.socketHeart },
-      { id: 'hand', icon: '🛠', label: curtainCopy.socketHand },
-      { id: 'brain', icon: '🧠', label: curtainCopy.socketBrain },
+    const sockets: Array<{ id: WorldEngineId; label: string }> = [
+      { id: 'heart', label: curtainCopy.socketHeart },
+      { id: 'hand', label: curtainCopy.socketHand },
+      { id: 'brain', label: curtainCopy.socketBrain },
     ];
 
     return (
       <div
-        className={`fixed inset-0 z-[70] bg-[#0b0b0e] text-slate-100 overflow-y-auto flex flex-col ${
+        className={`fixed inset-0 z-[70] bg-[#0e0f13] text-slate-100 overflow-y-auto flex flex-col ${
           questState.calmLights ? 'quest-calm-lights' : ''
         }`}
         role="dialog"
@@ -498,78 +503,72 @@ export const SubArchQuestOverlay: React.FC = () => {
         aria-label={curtainCopy.curtainHeroTitle}
       >
         <KintsugiVeinsBackdrop variant="curtain" />
+        {!questState.calmLights && (
+          <ForgeEmberCanvas density={36} className="fixed inset-0 w-full h-full z-0" />
+        )}
 
-        {/* Quiet Top Utility Bar */}
-        <div className="relative z-10 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 shrink-0">
-          <span className="text-xs font-mono text-stone-400 truncate">
+        {/* Website-Header Matched Top Bar (Unbroken Press Crest + Short Title + Calm Lights) */}
+        <header className="relative z-10 px-5 lg:px-10 py-4 border-b border-stone-800/90 bg-[#101116]/88 backdrop-blur-md flex items-center justify-between gap-4 shrink-0">
+          <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+            <UnbrokenPressLogo variant="compact" />
+            <span className="font-display text-base sm:text-lg font-bold tracking-wide text-amber-50 whitespace-nowrap shrink-0">
+              {BRAND_CONFIG.shortTitle}
+            </span>
+          </div>
+
+          <span className="hidden md:inline text-xs font-mono text-stone-400 truncate">
             {curtainCopy.curtainKicker}
           </span>
+
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleToggleCalmLights}
-              className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
                 questState.calmLights
                   ? 'bg-amber-950/60 border-[#e5c158]/70 text-amber-200'
                   : 'bg-[#15161c] border-stone-700 text-stone-300 hover:text-white'
               }`}
             >
-              🌙 {questState.calmLights ? curtainCopy.calmLightsOn : curtainCopy.calmLightsOff}
+              <Moon className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+              <span>{questState.calmLights ? curtainCopy.calmLightsOn : curtainCopy.calmLightsOff}</span>
             </button>
           </div>
-        </div>
+        </header>
 
         {/* Centerpiece Layout: Hero Play Action (~75% Visual Weight) + Sub-Arch Descent Below */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-8 pb-8 pt-2 max-w-4xl mx-auto w-full gap-7">
-          {/* HERO CENTERPIECE */}
-          <section className="w-full rounded-2xl bg-[#131419]/92 border border-[#e5c158]/45 px-6 sm:px-10 py-9 sm:py-12 text-center shadow-[0_24px_64px_rgba(0,0,0,0.72)] space-y-6">
-            {/* Minimal Kintsugi Arch Crest */}
-            <svg
-              viewBox="0 0 120 56"
-              className="w-24 h-11 mx-auto"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 52 V40 A48 48 0 0 1 108 40 V52"
-                stroke="#e5c158"
-                strokeWidth="3.5"
-              />
-              <path
-                d="M28 52 V41 A32 32 0 0 1 92 41 V52"
-                stroke="#d97706"
-                strokeOpacity="0.65"
-                strokeWidth="2"
-              />
-              <polygon
-                points="51,6 69,6 65,24 55,24"
-                fill="#292012"
-                stroke="#fde047"
-                strokeWidth="2"
-              />
-            </svg>
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-8 pb-8 pt-6 max-w-4xl mx-auto w-full gap-7">
+          {/* HERO CENTERPIECE (Restored High-Quality Unbroken Press Crest & Forged War-Table Styling) */}
+          <section className="surface-war-panel w-full rounded-2xl border border-[#e5c158]/45 px-6 sm:px-10 py-9 sm:py-12 text-center shadow-[0_24px_64px_rgba(0,0,0,0.72)] space-y-6">
+            <div className="flex justify-center">
+              <UnbrokenPressLogo variant="full" />
+            </div>
 
             <div className="space-y-2.5">
               <p className="text-xs font-mono text-[#e5c158] tracking-wide">
                 {curtainCopy.brandSubtitle}
               </p>
-              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-amber-50">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-amber-50 drop-shadow-[0_4px_24px_rgba(217,119,6,0.25)]">
                 {curtainCopy.curtainHeroTitle}
               </h1>
-              <p className="text-sm sm:text-base text-stone-300 max-w-2xl mx-auto leading-relaxed">
+              <p className="font-serif text-base sm:text-lg text-stone-300 max-w-2xl mx-auto leading-relaxed">
                 {curtainCopy.curtainHeroSubtitle}
               </p>
             </div>
 
-            {/* Giant Dominant PLAY NOW Button */}
+            {/* Giant Dominant Forged-Gold PLAY NOW Button */}
             <div className="pt-2 space-y-2.5">
               <button
                 type="button"
                 onClick={handlePlayNow}
-                className="w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 text-base sm:text-lg font-display font-bold tracking-wide text-stone-950 bg-gradient-to-b from-[#f3d16b] via-[#e5c158] to-[#c99728] hover:from-[#fde082] hover:to-[#d9a430] rounded-xl shadow-[0_12px_36px_rgba(229,193,88,0.34)] transition-transform duration-150 hover:scale-[1.01] active:scale-[0.99] cursor-pointer inline-flex items-center justify-center gap-3 focus-visible:outline-2 focus-visible:outline-amber-200"
+                className="relative overflow-hidden btn-forged-gold w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-5 text-base sm:text-lg font-display font-bold tracking-wide text-stone-950 rounded-xl cursor-pointer inline-flex items-center justify-center gap-3 focus-visible:outline-2 focus-visible:outline-amber-200"
               >
-                <Play className="w-5 h-5 fill-stone-950 shrink-0" />
-                <span>{curtainCopy.curtainPlayButton}</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-amber-100/45 to-transparent animate-cta-sheen"
+                />
+                <Play className="w-5 h-5 fill-stone-950 shrink-0 relative z-10" />
+                <span className="relative z-10">{curtainCopy.curtainPlayButton}</span>
               </button>
               <p className="text-xs text-stone-400">{curtainCopy.curtainPlaySubnote}</p>
             </div>
@@ -665,6 +664,7 @@ export const SubArchQuestOverlay: React.FC = () => {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{copy.backToCurtain}</span>
           </button>
+          <UnbrokenPressLogo variant="compact" className="hidden sm:inline-flex" />
           <div className="min-w-0">
             <h2 className="font-display text-sm sm:text-lg font-bold text-amber-100 truncate">
               {copy.chamberTitle}
@@ -680,13 +680,14 @@ export const SubArchQuestOverlay: React.FC = () => {
           <button
             type="button"
             onClick={handleToggleCalmLights}
-            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               questState.calmLights
                 ? 'bg-amber-950/60 border-[#e5c158]/70 text-amber-200'
                 : 'bg-[#1a1b22] border-stone-700 text-stone-300 hover:text-white'
             }`}
           >
-            🌙 {questState.calmLights ? copy.calmLightsOn : copy.calmLightsOff}
+            <Moon className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+            <span>{questState.calmLights ? copy.calmLightsOn : copy.calmLightsOff}</span>
           </button>
 
           <button
@@ -837,11 +838,10 @@ export const SubArchQuestOverlay: React.FC = () => {
                 </button>
               </div>
 
-              {/* Three Monumental Sanctum Arch Doors Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+              {/* Three Standardized Monumental Sanctum Stone-Arch Doors Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-stretch pt-1">
                 {(['heart', 'hand', 'brain'] as WorldEngineId[]).map((engineId) => {
                   const info = copy.engines[engineId];
-                  const style = portalStyles[engineId];
                   const token = SANCTUM_ENGINE_TOKENS[engineId];
                   const isUnlocked = questState.unlockedEngines[engineId];
 
@@ -850,57 +850,47 @@ export const SubArchQuestOverlay: React.FC = () => {
                       key={engineId}
                       type="button"
                       onClick={() => handleOpenPortal(engineId)}
-                      className={`sanctum-doorway-card ${style.cardModifier} ${
-                        isUnlocked ? 'sanctum-doorway-card--unlocked' : ''
-                      } group text-left rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300`}
+                      className={`sanctum-engine-door ${token.doorClass} sanctum-engine-door--monument group text-center gap-3.5 focus-visible:outline-2 focus-visible:outline-amber-300`}
                     >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <SanctumEngineIcon engine={engineId} className="w-6 h-6 shrink-0" />
-                          <span
-                            className="text-[11px] font-mono font-semibold inline-flex items-center gap-1"
-                            style={{ color: isUnlocked ? token.glowVar : '#94a3b8' }}
-                          >
-                            {isUnlocked ? (
-                              <Unlock className="w-3.5 h-3.5" />
-                            ) : (
-                              <Lock className="w-3.5 h-3.5" />
-                            )}
-                            <span>
-                              {isUnlocked
-                                ? questState.lang === 'es'
-                                  ? 'COMPLETADO'
-                                  : 'CLEARED'
-                                : info.sealedStatus}
-                            </span>
-                          </span>
-                        </div>
+                      <span
+                        className="relative z-10 text-[11px] font-mono font-semibold inline-flex items-center gap-1.5"
+                        style={{ color: isUnlocked ? token.glowVar : '#cbd5e1' }}
+                      >
+                        {isUnlocked ? (
+                          <Unlock className="w-3.5 h-3.5" />
+                        ) : (
+                          <Lock className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {isUnlocked
+                            ? questState.lang === 'es'
+                              ? 'COMPLETADO'
+                              : 'CLEARED'
+                            : info.sealedStatus}
+                        </span>
+                      </span>
 
-                        <div className="flex justify-center py-1 transition-transform duration-150 group-hover:scale-[1.03]">
-                          <SanctumArchDoorway
-                            engine={engineId}
-                            unlocked={isUnlocked}
-                            className="w-32 h-40 sm:w-36 sm:h-44"
-                          />
-                        </div>
-
-                        <div className="space-y-1 text-center">
-                          <h4
-                            className="font-display text-base font-bold"
-                            style={{ color: token.glowVar }}
-                          >
-                            {info.portalTitle}
-                          </h4>
-                          <p className="text-[11px] text-stone-400 leading-snug">
-                            {info.engineSubtitle}
-                          </p>
-                        </div>
+                      <div className="relative z-10 w-full flex justify-center">
+                        <SanctumArchDoorway
+                          engine={engineId}
+                          unlocked={isUnlocked}
+                          className="w-40 sm:w-full sm:max-w-[196px] aspect-[220/296]"
+                        />
                       </div>
 
-                      <div
-                        className="pt-3 text-center text-xs font-semibold text-stone-200 group-hover:text-amber-200"
-                        style={{ borderTop: '1px solid var(--sanctum-stone-bevel)' }}
-                      >
+                      <div className="relative z-10 space-y-1 text-center">
+                        <h4
+                          className="font-display text-base font-bold"
+                          style={{ color: token.glowVar }}
+                        >
+                          {info.portalTitle}
+                        </h4>
+                        <p className="text-[11px] text-stone-300 leading-snug">
+                          {info.engineSubtitle}
+                        </p>
+                      </div>
+
+                      <div className="relative z-10 w-full pt-2.5 border-t border-white/10 text-center text-xs font-semibold text-stone-100 group-hover:text-amber-200">
                         {isUnlocked
                           ? questState.lang === 'es'
                             ? 'CLEARED · Ver Relicario'
@@ -1006,7 +996,7 @@ export const SubArchQuestOverlay: React.FC = () => {
                 <PortalEmblem
                   id={activePortalId}
                   unlocked={activePortalUnlocked}
-                  className="w-12 h-12 shrink-0"
+                  className="sanctum-icon--modal shrink-0"
                 />
                 <div className="min-w-0">
                   <p className="text-[11px] font-mono text-stone-400 truncate">

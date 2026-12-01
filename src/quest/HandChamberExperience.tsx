@@ -16,6 +16,7 @@ import {
   Flame,
   Hammer,
   Minus,
+  Moon,
   Package,
   Plus,
   RotateCcw,
@@ -24,7 +25,11 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { SanctumEngineIcon, SanctumShardBadge } from '../components/SanctumEmblems';
+import {
+  SanctumDecoyIcon,
+  SanctumEngineIcon,
+  SanctumShardBadge,
+} from '../components/SanctumEmblems';
 import { FoundryFlywheelCathodeScreen, PendulumGearsCathodeScreen } from './HandCathodeScreens';
 import { handChamberSoundscape } from './handChamberSoundscape';
 import {
@@ -208,7 +213,7 @@ const HAND_COPY: Record<QuestLang, HandChamberCopy> = {
     copyShardBtn: 'Copy Hand Shard III / Copiar Fragmento III',
     copiedShardBtn: 'Copied Hand Shard III!',
     convergenceBanner:
-      "🛠️ THUNDER'S ANVIL ANSWERS: Carry HND1 (Brain Blaster) + HND2 (Evo Crush) + HND3 (The Living Arch) to Sub-Vault II: The Forge of the Hand at https://unbrokenpress.com/#sanctum to mint your Master HAND ENGINE KEY!",
+      "THUNDER'S ANVIL ANSWERS: Carry HND1 (Brain Blaster) + HND2 (Evo Crush) + HND3 (The Living Arch) to Sub-Vault II: The Forge of the Hand at https://unbrokenpress.com/#sanctum to mint your Master HAND ENGINE KEY!",
     sanctumBridgeBtn: 'Travel to Sub-Vault II: Forge of the Hand (unbrokenpress.com)',
     revisitForgeBtn: "Inspect Thunder's Anvil",
   },
@@ -299,7 +304,7 @@ const HAND_COPY: Record<QuestLang, HandChamberCopy> = {
     copyShardBtn: 'Copiar Fragmento III / Copy Hand Shard III',
     copiedShardBtn: '¡Fragmento de la Mano III Copiado!',
     convergenceBanner:
-      '🛠️ EL YUNQUE DEL TRUENO RESPONDE: Lleva HND1 (Brain Blaster) + HND2 (Evo Crush) + HND3 (El Arco Viviente) a la Sub-Bóveda II: La Forja de la Mano en https://unbrokenpress.com/#sanctum para acuñar tu LLAVE MAESTRA DEL MOTOR DE LA MANO.',
+      'EL YUNQUE DEL TRUENO RESPONDE: Lleva HND1 (Brain Blaster) + HND2 (Evo Crush) + HND3 (El Arco Viviente) a la Sub-Bóveda II: La Forja de la Mano en https://unbrokenpress.com/#sanctum para acuñar tu LLAVE MAESTRA DEL MOTOR DE LA MANO.',
     sanctumBridgeBtn: 'Viajar a Sub-Bóveda II: Forja de la Mano (unbrokenpress.com)',
     revisitForgeBtn: 'Inspeccionar Yunque del Trueno',
   },
@@ -775,7 +780,7 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
           </button>
 
           <div className="min-w-0 flex items-center gap-2.5">
-            <SanctumEngineIcon engine="hand" className="w-7 h-7 shrink-0" />
+            <SanctumEngineIcon engine="hand" className="sanctum-icon--header shrink-0" />
             <div className="min-w-0">
               <h2 className="font-display text-sm sm:text-lg font-bold text-[#FBBF24] truncate">
                 {isShutterView ? copy.shutterTitle : copy.chamberTitle}
@@ -791,13 +796,14 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
           <button
             type="button"
             onClick={onToggleCalmLights}
-            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
               questState.calmLights
                 ? 'bg-amber-950/60 border-[#e5c158]/70 text-amber-200'
                 : 'bg-[#1a1920] border-stone-700 text-stone-300 hover:text-white'
             }`}
           >
-            🌙 {questState.calmLights ? copy.calmLightsOn : copy.calmLightsOff}
+            <Moon className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+            <span>{questState.calmLights ? copy.calmLightsOn : copy.calmLightsOff}</span>
           </button>
 
           <button
@@ -1162,8 +1168,9 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
                 {/* Grimslam's Muttered Tip (unlocked on return via Warm Forged-Amber Arch) */}
                 {grimslamTipUnlocked && (
                   <div className="p-3.5 rounded-xl bg-amber-950/45 border border-amber-500/75 space-y-1">
-                    <p className="text-[11px] font-mono font-semibold text-amber-300">
-                      🛠️ {copy.grimslamTipTitle}
+                    <p className="text-[11px] font-mono font-semibold text-amber-300 inline-flex items-center gap-1.5">
+                      <SanctumEngineIcon engine="hand" className="sanctum-icon--badge shrink-0" />
+                      <span>{copy.grimslamTipTitle}</span>
                     </p>
                     <p className="text-xs sm:text-sm font-serif italic text-amber-100">
                       &ldquo;{copy.grimslamTipQuote}&rdquo;
@@ -1268,7 +1275,7 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
                 <div className="space-y-2.5 pt-2 border-t border-stone-800">
                   <p className="text-xs font-semibold text-stone-300">{copy.archwaysHeading}</p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end pt-1">
                     {(
                       [
                         {
@@ -1276,48 +1283,73 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
                           title: copy.archLeftTitle,
                           sub: copy.archLeftSub,
                           isCenter: false,
+                          decoyVariant: 'rift' as const,
                         },
                         {
                           choice: 'center' as const,
                           title: copy.archCenterTitle,
                           sub: copy.archCenterSub,
                           isCenter: true,
+                          decoyVariant: null,
                         },
                         {
                           choice: 'right' as const,
                           title: copy.archRightTitle,
                           sub: copy.archRightSub,
                           isCenter: false,
+                          decoyVariant: 'shaft' as const,
                         },
                       ] as const
-                    ).map((arch) => (
-                      <button
-                        key={arch.choice}
-                        type="button"
-                        disabled={minting}
-                        onClick={() => handleEnterFoundryArch(arch.choice)}
-                        className={`p-4 rounded-xl border text-left flex flex-col justify-between gap-3 transition-all duration-150 cursor-pointer hover:-translate-y-0.5 ${
-                          arch.isCenter
-                            ? isZeroShear
-                              ? 'bg-gradient-to-b from-amber-950/80 via-[#2a1f10] to-[#15120e] border-[#fde047] shadow-[0_0_26px_rgba(253,224,71,0.28)]'
-                              : 'bg-gradient-to-b from-amber-950/35 via-[#1c1814] to-[#131216] border-amber-700/80 hover:border-amber-400'
-                            : 'bg-[#14151b] border-stone-700 hover:border-stone-500'
-                        }`}
-                      >
-                        <div className="space-y-1">
-                          <p
-                            className={`font-display text-sm font-bold ${
-                              arch.isCenter ? 'text-amber-200' : 'text-stone-200'
+                    ).map((arch) => {
+                      if (arch.isCenter) {
+                        return (
+                          <button
+                            key={arch.choice}
+                            type="button"
+                            disabled={minting}
+                            onClick={() => handleEnterFoundryArch(arch.choice)}
+                            className={`sanctum-engine-door engine-hands text-center gap-3 ${
+                              isZeroShear ? 'ring-2 ring-[#fde047]' : ''
                             }`}
                           >
-                            {arch.isCenter ? '🛠️ ' : ''}
-                            {arch.title}
-                          </p>
-                          <p className="text-[11px] text-stone-400">{arch.sub}</p>
-                        </div>
-                        <span className="text-[11px] font-mono text-amber-300/90">→</span>
-                      </button>
-                    ))}
+                            <SanctumEngineIcon engine="hand" />
+                            <div className="relative z-10 space-y-1">
+                              <p className="font-display text-sm font-bold text-[#FBBF24]">
+                                {arch.title}
+                              </p>
+                              <p className="text-[11px] text-stone-300">{arch.sub}</p>
+                            </div>
+                            <span className="relative z-10 text-xs font-mono text-amber-200">
+                              Step Through →
+                            </span>
+                          </button>
+                        );
+                      }
+
+                      const decoyCls =
+                        arch.decoyVariant === 'rift'
+                          ? 'sanctum-decoy-rift'
+                          : 'sanctum-decoy-shaft';
+
+                      return (
+                        <button
+                          key={arch.choice}
+                          type="button"
+                          disabled={minting}
+                          onClick={() => handleEnterFoundryArch(arch.choice)}
+                          className={`sanctum-decoy-door ${decoyCls} text-center gap-3`}
+                        >
+                          <SanctumDecoyIcon variant={arch.decoyVariant ?? 'rift'} />
+                          <div className="relative z-10 space-y-1">
+                            <p className="font-display text-sm font-bold text-slate-200">
+                              {arch.title}
+                            </p>
+                            <p className="text-[11px] text-stone-400">{arch.sub}</p>
+                          </div>
+                          <span className="relative z-10 text-[11px] font-mono opacity-80">→</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </section>
@@ -1352,9 +1384,9 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
             <div className="space-y-3 pt-2 border-t border-stone-800">
               <p className="text-xs font-semibold text-stone-300">{copy.shutterChooseHeading}</p>
 
-              {/* EXACTLY TWO ONWARD DOORS (Universal Color + Iconology Grammar) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-                {/* Door 1: Warm Harmonic Forged-Amber Arch (Anvil-Hand & Gear Crest) */}
+              {/* EXACTLY TWO ONWARD DOORS (Main Engine II Hands Door vs Decoy Route A Drift Passage) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end pt-1">
+                {/* Door 1: Main Engine II Warm Harmonic Forged-Amber Arch */}
                 <button
                   type="button"
                   onClick={() => {
@@ -1362,65 +1394,37 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
                     setGrimslamTipUnlocked(true);
                     setSubView('FORGE');
                   }}
-                  className="group text-left rounded-xl bg-gradient-to-b from-amber-950/65 via-[#221910] to-[#141214] border-2 border-amber-500/80 hover:border-[#fde047] p-5 flex flex-col justify-between gap-4 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                  className="sanctum-engine-door engine-hands group text-center gap-3.5"
                 >
-                  <div className="space-y-3">
-                    <svg viewBox="0 0 64 64" className="w-14 h-14 mx-auto" fill="none" aria-hidden="true">
-                      <circle cx="32" cy="32" r="28" fill="#1c160e" stroke="#f59e0b" strokeWidth="2.2" />
-                      <circle cx="32" cy="32" r="21" stroke="#d97706" strokeWidth="2.4" strokeDasharray="4 4" />
-                      <path d="M16 46 H48 L43 40 H21 Z" fill="#27272f" stroke="#fde047" strokeWidth="1.6" />
-                      <path
-                        d="M23 38 V25 C23 23.5 24.5 22 26 22 H38 C39.5 22 41 23.5 41 25 V34 C41 36.5 39 38 36.5 38 H23 Z"
-                        fill="#451a03"
-                        stroke="#fde68a"
-                        strokeWidth="1.8"
-                      />
-                    </svg>
-                    <div className="text-center space-y-1">
-                      <h4 className="font-display text-base font-bold text-amber-200">
-                        {copy.doorAmberTitle}
-                      </h4>
-                      <p className="text-xs font-mono text-amber-300/90">{copy.doorAmberSub}</p>
-                    </div>
+                  <SanctumEngineIcon engine="hand" />
+                  <div className="relative z-10 text-center space-y-1">
+                    <h4 className="font-display text-base font-bold text-[#FBBF24]">
+                      {copy.doorAmberTitle}
+                    </h4>
+                    <p className="text-xs font-mono text-amber-300/90">{copy.doorAmberSub}</p>
                   </div>
-                  <p className="text-xs text-stone-300 text-center pt-2 border-t border-amber-900/60">
+                  <p className="relative z-10 w-full text-xs text-stone-300 text-center pt-2 border-t border-white/10">
                     {copy.doorAmberCrest}
                   </p>
                 </button>
 
-                {/* Door 2: Cold Discordant Slate Arch (Inverted Hybrid Crest) */}
+                {/* Door 2: Decoy Route A Cold Discordant Slate Passage */}
                 <button
                   type="button"
                   onClick={() => {
                     handChamberSoundscape.playRivetClangMiss();
                     setSubView('SLAG_SIDING');
                   }}
-                  className="group text-left rounded-xl bg-gradient-to-b from-slate-900/90 via-[#151a24] to-[#10131a] border-2 border-slate-600/80 hover:border-blue-400/80 p-5 flex flex-col justify-between gap-4 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                  className="sanctum-decoy-door sanctum-decoy-rift group text-center gap-3.5"
                 >
-                  <div className="space-y-3">
-                    <svg viewBox="0 0 64 64" className="w-14 h-14 mx-auto" fill="none" aria-hidden="true">
-                      <polygon
-                        points="32,6 58,32 32,58 6,32"
-                        fill="#0f172a"
-                        stroke="#64748b"
-                        strokeWidth="2.2"
-                      />
-                      <path
-                        d="M20 24 L32 44 L44 24 M18 32 H46 M32 14 V50"
-                        stroke="#94a3b8"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="32" cy="32" r="5" fill="#1e293b" stroke="#60a5fa" strokeWidth="1.6" />
-                    </svg>
-                    <div className="text-center space-y-1">
-                      <h4 className="font-display text-base font-bold text-slate-200">
-                        {copy.doorSlateTitle}
-                      </h4>
-                      <p className="text-xs font-mono text-slate-400">{copy.doorSlateSub}</p>
-                    </div>
+                  <SanctumDecoyIcon variant="rift" />
+                  <div className="relative z-10 text-center space-y-1">
+                    <h4 className="font-display text-base font-bold text-slate-200">
+                      {copy.doorSlateTitle}
+                    </h4>
+                    <p className="text-xs font-mono text-slate-400">{copy.doorSlateSub}</p>
                   </div>
-                  <p className="text-xs text-slate-400 text-center pt-2 border-t border-slate-800">
+                  <p className="relative z-10 w-full text-xs text-slate-400 text-center pt-2 border-t border-slate-800">
                     {copy.doorSlateCrest}
                   </p>
                 </button>
@@ -1498,7 +1502,7 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
                 ) : (
                   <>
                     <Copy className="w-4 h-4" />
-                    <span>📋 {copy.copyShardBtn}</span>
+                    <span>{copy.copyShardBtn}</span>
                   </>
                 )}
               </button>
@@ -1507,7 +1511,7 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
             {/* Glowing Three-World Hand Convergence Banner */}
             <div className="p-5 rounded-xl bg-gradient-to-br from-amber-950/65 via-[#221a12] to-[#191510] border border-amber-500/75 space-y-3">
               <div className="flex items-center justify-center gap-2 text-amber-200">
-                <CheckCircle2 className="w-5 h-5 text-[#fde047] shrink-0" />
+                <SanctumEngineIcon engine="hand" className="sanctum-icon--badge shrink-0" />
                 <span className="font-mono text-xs font-semibold text-amber-200">
                   HND1 + HND2 + HND3 → SUB-VAULT II: FORGE OF THE HAND
                 </span>

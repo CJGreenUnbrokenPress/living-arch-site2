@@ -225,8 +225,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
       {/* Main Content Container */}
       <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-6 lg:py-8 flex flex-col justify-between gap-8">
-        {/* Hero Header + Prominent PLAY NOW CTA + Compact Three Doors World Engine Gate */}
-        <section className="text-center max-w-4xl w-full mx-auto space-y-4">
+        {/* Hero Header + Prominent PLAY NOW CTA + Monumental Three Doors World Engine Gate */}
+        <section className="text-center max-w-5xl w-full mx-auto space-y-5">
           <div className="max-w-3xl mx-auto space-y-2.5">
             <p className="text-xs sm:text-sm text-[#e5c158]/90 font-medium tracking-wide">
               {BRAND_CONFIG.heroSubtitle}
@@ -284,8 +284,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             )}
           </div>
 
-          {/* Compact Horizontal Three Doors Gate Bar directly below PLAY NOW */}
-          <div className="pt-1">
+          {/* Monumental Three Doors World Engine Gate directly below PLAY NOW */}
+          <div className="pt-2">
             <ThreeDoorsGate />
           </div>
         </section>
