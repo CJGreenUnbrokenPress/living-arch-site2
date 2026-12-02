@@ -384,26 +384,34 @@ type SavedParlorState = Record<string, SavedFortuneSlip>;
     const qs = new URLSearchParams(window.location.search);
     const shardsVal = qs.get('up_shards');
     const shardParam = shardsVal ? `&up_shards=${encodeURIComponent(shardsVal)}` : '';
+    let bpParam = '';
+    try {
+      const bp = JSON.parse(localStorage.getItem('unbroken_midway_master_bypasses_v1') || '{}');
+      const bpKeys = bp && typeof bp === 'object' ? Object.keys(bp) : [];
+      if (bpKeys.length) bpParam = `&up_bypass=${encodeURIComponent(bpKeys.join(','))}`;
+    } catch {
+      // ignore
+    }
     const ring = [
       {
         key: 'unbrokenpress',
         name: 'Unbroken Sanctum Outer Vault',
-        url: `https://unbrokenpress.com/?room=waystation${shardParam}`,
+        url: `https://unbrokenpress.com/?room=waystation${shardParam}${bpParam}`,
       },
       {
         key: 'brainsblaster',
         name: 'Station C105 Maintenance Deck',
-        url: `https://brainsblaster.com/?room=waystation${shardParam}`,
+        url: `https://brainsblaster.com/?room=waystation${shardParam}${bpParam}`,
       },
       {
         key: 'evocrush',
         name: 'Biolab Sub-Basement Corridor',
-        url: `https://evocrush.com/?room=waystation${shardParam}`,
+        url: `https://evocrush.com/?room=waystation${shardParam}${bpParam}`,
       },
       {
         key: 'living-arch',
         name: 'Under-Arch Boiler Catwalk',
-        url: `https://living-arch.com/?room=waystation${shardParam}`,
+        url: `https://living-arch.com/?room=waystation${shardParam}${bpParam}`,
       },
     ];
     let others = ring.filter((item) => !host.includes(item.key));
@@ -442,6 +450,17 @@ type SavedParlorState = Record<string, SavedFortuneSlip>;
       padding: 8px 14px; cursor: pointer; font-family: system-ui, sans-serif; font-size: 0.85rem;
     }
     .up-parlor-close:hover { border-color: #fbbf24; color: #fbbf24; }
+    .up-parlor-midway-btn {
+      background: linear-gradient(180deg, #be123c 0%, #881337 100%);
+      color: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px;
+      padding: 8px 14px; cursor: pointer; font-family: system-ui, sans-serif; font-size: 0.84rem; font-weight: 700;
+      box-shadow: 0 0 16px rgba(225, 29, 72, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.14s ease;
+    }
+    .up-parlor-midway-btn:hover {
+      transform: translateY(-1px); filter: brightness(1.1);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.55);
+    }
     .up-parlor-grid {
       display: grid; grid-template-columns: 195px 1fr 195px; gap: 18px; align-items: stretch;
     }
@@ -638,7 +657,10 @@ type SavedParlorState = Record<string, SavedFortuneSlip>;
           <h2 class="up-parlor-title">The Brass Seer’s Waystation</h2>
           <div class="up-parlor-sub">Hidden Under-Arch Penny Arcade • Cross-Domain Decoy Junction (1 Fortune Issued Per Area)</div>
         </div>
-        <button type="button" class="up-parlor-close" id="upParlorClose">← Step Back to Current Realm</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="up-parlor-midway-btn" id="upParlorToMidway">🎪 Enter the 6-Booth Rigged Midway →</button>
+          <button type="button" class="up-parlor-close" id="upParlorClose">← Step Back to Current Realm</button>
+        </div>
       </div>
 
       <div class="up-parlor-grid">
@@ -919,6 +941,13 @@ type SavedParlorState = Record<string, SavedFortuneSlip>;
   }
 
   closeBtnEl.addEventListener('click', closeParlor);
+  const toMidwayBtnEl = backdrop.querySelector('#upParlorToMidway') as HTMLButtonElement | null;
+  toMidwayBtnEl?.addEventListener('click', () => {
+    closeParlor();
+    const openMidway = (window as unknown as { openCarnivalMidway?: (booth?: number, from?: string) => void })
+      .openCarnivalMidway;
+    if (openMidway) openMidway(1, "Zorvak's Fortune Parlor");
+  });
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop) closeParlor();
   });

@@ -4,6 +4,7 @@ import App from './App.tsx';
 import {SubArchQuestOverlay} from './quest/SubArchQuestOverlay.tsx';
 import './index.css';
 import './fortuneParlor';
+import './carnivalMidway';
 
 createRoot(document.getElementById('root')!).render(
   <>

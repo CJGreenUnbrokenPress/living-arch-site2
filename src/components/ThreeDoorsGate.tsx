@@ -139,16 +139,36 @@ const DOORS: DoorDefinition[] = [
 type UnlockedDoorsState = Record<DoorId, boolean>;
 type VerifiedDestinationsState = Partial<Record<DoorId, string>>;
 
+function readMidwayBypasses(): Record<DoorId, boolean> {
+  const empty: Record<DoorId, boolean> = { heart: false, hand: false, brain: false };
+  try {
+    const raw = window.localStorage.getItem('unbroken_midway_master_bypasses_v1');
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    return {
+      heart: Boolean(parsed.heart) || window.localStorage.getItem('unbroken_master_key_heart') === 'true',
+      hand: Boolean(parsed.hands) || window.localStorage.getItem('unbroken_master_key_hands') === 'true',
+      brain: Boolean(parsed.brain) || window.localStorage.getItem('unbroken_master_key_brain') === 'true',
+    };
+  } catch {
+    return empty;
+  }
+}
+
 function readUnlockedDoors(): UnlockedDoorsState {
-  const fallback: UnlockedDoorsState = { heart: false, hand: false, brain: false };
+  const bypasses = readMidwayBypasses();
+  const fallback: UnlockedDoorsState = {
+    heart: bypasses.heart,
+    hand: bypasses.hand,
+    brain: bypasses.brain,
+  };
   try {
     const raw = window.localStorage.getItem(LIVING_ARCH_GATE_CONFIG.storageKey);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<Record<string, unknown>>;
     return {
-      heart: isDoorConfigured('heart') && Boolean(parsed.heart),
-      hand: isDoorConfigured('hand') && Boolean(parsed.hand),
-      brain: isDoorConfigured('brain') && Boolean(parsed.brain),
+      heart: bypasses.heart || (isDoorConfigured('heart') && Boolean(parsed.heart)),
+      hand: bypasses.hand || (isDoorConfigured('hand') && Boolean(parsed.hand)),
+      brain: bypasses.brain || (isDoorConfigured('brain') && Boolean(parsed.brain)),
     };
   } catch {
     return fallback;
@@ -253,6 +273,16 @@ export const ThreeDoorsGate: React.FC = () => {
     setErrorMessage(null);
     setJustUnlocked(false);
   };
+
+  // Sync live if a 1-in-10,000 Carnival Midway Master Key Bypass unlocks a door
+  useEffect(() => {
+    const onBypassUnlocked = () => {
+      setUnlockedDoors(readUnlockedDoors());
+      setVerifiedDestinations(readVerifiedDestinations());
+    };
+    window.addEventListener('unbroken:masterBypassUnlocked', onBypassUnlocked);
+    return () => window.removeEventListener('unbroken:masterBypassUnlocked', onBypassUnlocked);
+  }, []);
 
   // Focus text input when modal opens for an active sealed door
   useEffect(() => {
@@ -367,7 +397,7 @@ export const ThreeDoorsGate: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch pt-1">
           {DOORS.map((door) => {
             const configured = isDoorConfigured(door.id);
-            const isUnlocked = configured && unlockedDoors[door.id];
+            const isUnlocked = unlockedDoors[door.id];
             const token = SANCTUM_ENGINE_TOKENS[door.id];
             return (
               <button
@@ -460,7 +490,7 @@ export const ThreeDoorsGate: React.FC = () => {
                     <span>{activeDoor.domainLabel}</span>
                     <span aria-hidden="true">·</span>
                     <span>{activeDoor.engineLoreName}</span>
-                    {activeDoorConfigured && unlockedDoors[activeDoor.id] && (
+                    {unlockedDoors[activeDoor.id] && (
                       <>
                         <span aria-hidden="true">·</span>
                         <span
@@ -501,7 +531,7 @@ export const ThreeDoorsGate: React.FC = () => {
                 </p>
               </div>
 
-              {!activeDoorConfigured ? (
+              {!activeDoorConfigured && !unlockedDoors[activeDoor.id] ? (
                 /* Placeholder Dormant Gate State for Doors II & III until configured */
                 <div className="p-4 rounded-xl bg-[#111318] border border-stone-700/90 space-y-2.5">
                   <div className="flex items-center gap-2 text-xs font-mono font-semibold text-amber-300">
@@ -554,44 +584,46 @@ export const ThreeDoorsGate: React.FC = () => {
                   )}
 
                   {/* Key Phrase Verification Form */}
-                  <form onSubmit={handleVerifyKey} className="space-y-3">
-                    <label
-                      htmlFor="door-key-phrase"
-                      className="block text-xs font-semibold text-slate-300"
-                    >
-                      {unlockedDoors[activeDoor.id] ? 'Re-verify Key Phrase' : 'Engine Key Phrase'}
-                    </label>
-
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                      <input
-                        ref={inputRef}
-                        id="door-key-phrase"
-                        type="text"
-                        value={phraseInput}
-                        onChange={(e) => {
-                          setPhraseInput(e.target.value);
-                          if (errorMessage) setErrorMessage(null);
-                        }}
-                        placeholder="Enter Key Phrase..."
-                        autoComplete="off"
-                        spellCheck={false}
-                        className="flex-1 px-3.5 py-2.5 text-sm font-mono bg-[#111318] border border-stone-700 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#d97706]"
-                      />
-                      <button
-                        type="submit"
-                        className="btn-forged-gold min-h-[44px] px-5 py-2.5 text-sm font-bold rounded-lg whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5"
+                  {activeDoorConfigured && (
+                    <form onSubmit={handleVerifyKey} className="space-y-3">
+                      <label
+                        htmlFor="door-key-phrase"
+                        className="block text-xs font-semibold text-slate-300"
                       >
-                        <KeyRound className="w-4 h-4" />
-                        <span>Unlock Gate</span>
-                      </button>
-                    </div>
+                        {unlockedDoors[activeDoor.id] ? 'Re-verify Key Phrase' : 'Engine Key Phrase'}
+                      </label>
 
-                    {errorMessage && (
-                      <p className="text-xs text-rose-400 leading-relaxed" role="alert">
-                        {errorMessage}
-                      </p>
-                    )}
-                  </form>
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <input
+                          ref={inputRef}
+                          id="door-key-phrase"
+                          type="text"
+                          value={phraseInput}
+                          onChange={(e) => {
+                            setPhraseInput(e.target.value);
+                            if (errorMessage) setErrorMessage(null);
+                          }}
+                          placeholder="Enter Key Phrase..."
+                          autoComplete="off"
+                          spellCheck={false}
+                          className="flex-1 px-3.5 py-2.5 text-sm font-mono bg-[#111318] border border-stone-700 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#d97706]"
+                        />
+                        <button
+                          type="submit"
+                          className="btn-forged-gold min-h-[44px] px-5 py-2.5 text-sm font-bold rounded-lg whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5"
+                        >
+                          <KeyRound className="w-4 h-4" />
+                          <span>Unlock Gate</span>
+                        </button>
+                      </div>
+
+                      {errorMessage && (
+                        <p className="text-xs text-rose-400 leading-relaxed" role="alert">
+                          {errorMessage}
+                        </p>
+                      )}
+                    </form>
+                  )}
                 </>
               )}
 

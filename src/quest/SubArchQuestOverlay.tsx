@@ -276,6 +276,15 @@ export const SubArchQuestOverlay: React.FC = () => {
     };
   }, []);
 
+  // Sync live if a 1-in-10,000 Carnival Midway Master Key Bypass unlocks an Engine
+  useEffect(() => {
+    const onBypassUnlocked = () => {
+      setQuestState(loadSubArchQuestState());
+    };
+    window.addEventListener('unbroken:masterBypassUnlocked', onBypassUnlocked);
+    return () => window.removeEventListener('unbroken:masterBypassUnlocked', onBypassUnlocked);
+  }, []);
+
   // Focus Keystone Shard input when opening a sealed portal modal
   useEffect(() => {
     if (activePortalId && !questState.unlockedEngines[activePortalId]) {
