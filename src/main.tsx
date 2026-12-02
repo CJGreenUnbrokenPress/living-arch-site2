@@ -5,6 +5,7 @@ import {SubArchQuestOverlay} from './quest/SubArchQuestOverlay.tsx';
 import './index.css';
 import './fortuneParlor';
 import './carnivalMidway';
+import './sanctumSatchel';
 
 createRoot(document.getElementById('root')!).render(
   <>

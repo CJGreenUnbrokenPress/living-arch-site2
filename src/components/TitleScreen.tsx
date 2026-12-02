@@ -10,6 +10,7 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
   Gamepad2,
   KeyRound,
   Play,
@@ -580,6 +581,133 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </div>
         </section>
       </main>
+
+      {/* Contextual Below-the-Fold Book Bridge — Dark Obsidian & Kintsugi-Gold Showcase */}
+      <section
+        aria-label="Unbroken Press Book Bridge"
+        className="relative z-10 px-5 sm:px-8 pt-6 pb-2"
+      >
+        <div className="max-w-6xl mx-auto rounded-2xl border border-[#e5c158]/40 bg-gradient-to-br from-[#14131a] via-[#0d0e14] to-[#17130c] shadow-[0_18px_48px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(253,224,71,0.16)] overflow-hidden relative">
+          {/* Subtle Kintsugi-Gold hairline top accent */}
+          <div
+            aria-hidden="true"
+            className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#e5c158] to-transparent opacity-80"
+          />
+          <div className="p-5 sm:p-7 flex flex-col gap-5">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold tracking-[0.14em] uppercase text-[#e5c158]">
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Read the Saga Behind the World Engines · Unbroken Press</span>
+                </p>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-amber-50">
+                  Step From the War-Table Into The Unbroken Mark™
+                </h2>
+              </div>
+              <a
+                href="https://unbrokenpress.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-forged-gold min-h-[42px] px-5 py-2.5 text-xs sm:text-sm font-display font-bold tracking-wide rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 self-start md:self-auto"
+              >
+                <span>Visit UnbrokenPress.com</span>
+                <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <a
+                href="https://unbrokenpress.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-xl border border-stone-800/90 hover:border-[#e5c158]/65 bg-[#0e1017]/90 p-4 transition-all flex flex-col justify-between gap-2.5"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400/90">
+                      Omnibus Edition
+                    </span>
+                    <ExternalLink
+                      className="w-3.5 h-3.5 text-stone-500 group-hover:text-[#e5c158] transition-colors shrink-0"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-amber-50 group-hover:text-[#fde68a] transition-colors">
+                    The Living Arch (Omnibus One)
+                  </h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Experience the opening arc of the Tor, thermodynamic iron-craft, and the Free
+                    Crews who hold the granite ceiling together.
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono text-[#e5c158]/90">
+                  Explore Omnibus One →
+                </span>
+              </a>
+
+              <a
+                href="https://unbrokenpress.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-xl border border-stone-800/90 hover:border-[#e5c158]/65 bg-[#0e1017]/90 p-4 transition-all flex flex-col justify-between gap-2.5"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400/90">
+                      Kindle · Print · Audible
+                    </span>
+                    <ExternalLink
+                      className="w-3.5 h-3.5 text-stone-500 group-hover:text-[#e5c158] transition-colors shrink-0"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-amber-50 group-hover:text-[#fde68a] transition-colors">
+                    Unbroken, Uncrowned
+                  </h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Available in Kindle, Print, and Audible narrated by{' '}
+                    <strong className="text-amber-100 font-semibold">EC Hart</strong>—hear the
+                    creed of Kazgar and the High Council come alive.
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono text-[#e5c158]/90">
+                  Read or Listen Now →
+                </span>
+              </a>
+
+              <a
+                href="https://unbrokenpress.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group rounded-xl border border-stone-800/90 hover:border-[#e5c158]/65 bg-[#0e1017]/90 p-4 transition-all flex flex-col justify-between gap-2.5"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#fde047]">
+                      Arriving Dec 24, 2026
+                    </span>
+                    <ExternalLink
+                      className="w-3.5 h-3.5 text-stone-500 group-hover:text-[#e5c158] transition-colors shrink-0"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-amber-50 group-hover:text-[#fde68a] transition-colors">
+                    Cold Iron Road
+                  </h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    The next chapter on the iron frontier arrives{' '}
+                    <strong className="text-amber-100 font-semibold">December 24, 2026</strong>.
+                    Follow Unbroken Press for release dispatches and pre-orders.
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono text-[#e5c158]/90">
+                  Preview Cold Iron Road →
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Official Unbroken Press LLC Footer (Zone 2 Community + Zone 3 Indie Contact + Legal Notice) */}
       <footer className="relative z-10 border-t border-stone-800/90 bg-[#0f1216] px-5 sm:px-8 py-7 mt-4">

@@ -274,14 +274,18 @@ export const ThreeDoorsGate: React.FC = () => {
     setJustUnlocked(false);
   };
 
-  // Sync live if a 1-in-10,000 Carnival Midway Master Key Bypass unlocks a door
+  // Sync live if a 1-in-10,000 Carnival Midway Master Key Bypass or Sanctum Satchel carry unlocks a door
   useEffect(() => {
-    const onBypassUnlocked = () => {
+    const onSync = () => {
       setUnlockedDoors(readUnlockedDoors());
       setVerifiedDestinations(readVerifiedDestinations());
     };
-    window.addEventListener('unbroken:masterBypassUnlocked', onBypassUnlocked);
-    return () => window.removeEventListener('unbroken:masterBypassUnlocked', onBypassUnlocked);
+    window.addEventListener('unbroken:masterBypassUnlocked', onSync);
+    window.addEventListener('unbroken:satchelSynced', onSync);
+    return () => {
+      window.removeEventListener('unbroken:masterBypassUnlocked', onSync);
+      window.removeEventListener('unbroken:satchelSynced', onSync);
+    };
   }, []);
 
   // Focus text input when modal opens for an active sealed door

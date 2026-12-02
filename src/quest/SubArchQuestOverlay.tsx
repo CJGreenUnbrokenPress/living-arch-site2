@@ -276,13 +276,17 @@ export const SubArchQuestOverlay: React.FC = () => {
     };
   }, []);
 
-  // Sync live if a 1-in-10,000 Carnival Midway Master Key Bypass unlocks an Engine
+  // Sync live if a 1-in-10,000 Carnival Midway Master Key Bypass or Sanctum Satchel carry unlocks an Engine
   useEffect(() => {
-    const onBypassUnlocked = () => {
+    const onSync = () => {
       setQuestState(loadSubArchQuestState());
     };
-    window.addEventListener('unbroken:masterBypassUnlocked', onBypassUnlocked);
-    return () => window.removeEventListener('unbroken:masterBypassUnlocked', onBypassUnlocked);
+    window.addEventListener('unbroken:masterBypassUnlocked', onSync);
+    window.addEventListener('unbroken:satchelSynced', onSync);
+    return () => {
+      window.removeEventListener('unbroken:masterBypassUnlocked', onSync);
+      window.removeEventListener('unbroken:satchelSynced', onSync);
+    };
   }, []);
 
   // Focus Keystone Shard input when opening a sealed portal modal
