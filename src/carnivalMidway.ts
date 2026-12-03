@@ -13,7 +13,7 @@
  *     - unbroken_hunt_doors (LIVING_ARCH_GATE_CONFIG.storageKey)
  * - Auto-imports incoming ?up_bypass=heart,hands,brain URL parameters
  * - Preserves up_shards & up_bypass across outbound cross-domain links
- * - Points Fortune Machine badges cleanly to https://unbrokenpress.com/#sanctum
+ * - Points Sanctum Seer badge (EN | ES) cleanly to https://unbrokenpress.com/#sanctum
  * - Auto-opens via ?midway=1..6 query parameter
  */
 
@@ -30,7 +30,7 @@ import {
 type MidwayEngineId = 'heart' | 'hands' | 'brain';
 
 interface MidwayDoorDef {
-  type: 'booth' | 'parlor' | 'crossA' | 'crossB';
+  type: 'booth' | 'sanctum' | 'crossA' | 'crossB';
   target?: number;
   style: 'rift' | 'shaft';
   name: string;
@@ -294,7 +294,11 @@ interface MidwayBypassRecord {
       doors: [
         { type: 'booth', target: 3, style: 'shaft', name: 'Left Passage: Soda-Bottle Ring Toss' },
         { type: 'booth', target: 5, style: 'rift', name: 'Center Passage: Lead Milk-Bottle Stack' },
-        { type: 'parlor', style: 'shaft', name: 'Right Passage: Master Fortune Machine (Sanctum)' },
+        {
+          type: 'sanctum',
+          style: 'shaft',
+          name: 'Consult the Sanctum Seer / Consultar el Oráculo del Santuario',
+        },
       ],
     },
     3: {
@@ -336,7 +340,11 @@ interface MidwayBypassRecord {
       doors: [
         { type: 'booth', target: 5, style: 'shaft', name: 'Left Passage: Lead Milk-Bottle Stack' },
         { type: 'booth', target: 1, style: 'rift', name: 'Center Passage: Blunt-Tip Balloon Bust' },
-        { type: 'parlor', style: 'rift', name: 'Right Passage: Master Fortune Machine (Sanctum)' },
+        {
+          type: 'sanctum',
+          style: 'rift',
+          name: 'Consult the Sanctum Seer / Consultar el Oráculo del Santuario',
+        },
       ],
     },
     5: {
@@ -526,7 +534,7 @@ interface MidwayBypassRecord {
           <h2 class="up-midway-h2" id="upMidwayTitle"></h2>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="up-midway-exitbtn" id="upToSanctumFortuneLink" href="https://unbrokenpress.com/#sanctum" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">🔮 Master Fortune Machine (Sanctum) ↗</a>
+          <a class="up-midway-exitbtn" id="upToSanctumSeerLink" href="https://unbrokenpress.com/#sanctum" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">Consult the Sanctum Seer / Consultar el Oráculo del Santuario ↗</a>
           <button type="button" class="up-midway-exitbtn" id="upMidwayClose">← Leave Midway</button>
         </div>
       </div>
@@ -741,6 +749,19 @@ interface MidwayBypassRecord {
       tries > 0 ? '💵 Drop Another $1 Imaginary Buck (Try Again)' : '💵 Drop $1 Imaginary Buck to Play';
     metaEl.textContent = `Miracle Reward: ${booth.bypassLabel} • True Physics Odds: 1 in 10,000 • Tries Here: ${tries}`;
 
+    // Keep topbar Sanctum Seer link synced with carry params
+    const sanctumSeerLink = modal.querySelector('#upToSanctumSeerLink') as HTMLAnchorElement | null;
+    const bypassKeys = Object.keys(loadBypasses());
+    const carryParams = new URLSearchParams();
+    if (bypassKeys.length) carryParams.set('up_bypass', bypassKeys.join(','));
+    const qsShards = new URLSearchParams(window.location.search).get('up_shards');
+    if (qsShards) carryParams.set('up_shards', qsShards);
+    const carryStr = carryParams.toString();
+    const sanctumUrl = `https://unbrokenpress.com/${carryStr ? '?' + carryStr : ''}#sanctum`;
+    if (sanctumSeerLink) {
+      sanctumSeerLink.href = sanctumUrl;
+    }
+
     // Render 3 Outbound Maze Doors
     const [crossA, crossB] = getCrossSiteLinks();
     doorsEl.innerHTML = '';
@@ -755,16 +776,10 @@ interface MidwayBypassRecord {
         a.rel = 'noopener noreferrer';
         a.innerHTML = `<span class="up-maze-door-tag">${slotNames[idx]} • Cross-Domain</span><span class="up-maze-door-name">${dest.label} →</span>`;
         doorsEl.appendChild(a);
-      } else if (d.type === 'parlor') {
+      } else if (d.type === 'sanctum') {
         const a = document.createElement('a');
         a.className = `up-maze-door ${d.style}`;
-        const bypasses = Object.keys(loadBypasses());
-        const carryParams = new URLSearchParams();
-        if (bypasses.length) carryParams.set('up_bypass', bypasses.join(','));
-        const qsShards = new URLSearchParams(window.location.search).get('up_shards');
-        if (qsShards) carryParams.set('up_shards', qsShards);
-        const carryStr = carryParams.toString();
-        a.href = `https://unbrokenpress.com/${carryStr ? '?' + carryStr : ''}#sanctum`;
+        a.href = sanctumUrl;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         a.innerHTML = `<span class="up-maze-door-tag">${slotNames[idx]} • Master Sanctum</span><span class="up-maze-door-name">${d.name} ↗</span>`;
