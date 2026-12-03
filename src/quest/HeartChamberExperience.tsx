@@ -815,6 +815,7 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
               label={copy.gothicMonitorLabel}
               caption={copy.gothicMonitorCaption}
               calmCaption={copy.gothicMonitorCalmCaption}
+              lang={questState.lang}
             />
 
             {/* Clickable Carved Hearthstone (Flagship House Creed) */}
@@ -1260,6 +1261,7 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
               label={copy.detourClockLabel}
               caption={copy.detourClockCaption}
               calmCaption={copy.detourClockCalmCaption}
+              lang={questState.lang}
             />
           </aside>
 

@@ -764,6 +764,7 @@ export const SubArchQuestOverlay: React.FC = () => {
             label={copy.monitorLabel}
             caption={copy.monitorCaption}
             calmCaption={copy.monitorCalmCaption}
+            lang={questState.lang}
           />
 
           {/* Pressure Gauge + Tiny Brass Rubber Duck Easter Egg */}

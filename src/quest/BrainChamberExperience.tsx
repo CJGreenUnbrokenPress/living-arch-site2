@@ -1058,6 +1058,7 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
               label={copy.galleryScreenLabel}
               caption={copy.galleryScreenCaption}
               calmCaption={copy.galleryScreenCalmCaption}
+              lang={questState.lang}
             />
           </aside>
 
@@ -1172,6 +1173,7 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
               label={copy.orreryLabel}
               caption={copy.orreryCaption}
               calmCaption={copy.orreryCalmCaption}
+              lang={questState.lang}
             />
 
             <CobaltCompassDuck

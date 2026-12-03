@@ -1,364 +1,423 @@
 /* Copyright (c) 2026 Unbroken Press LLC. All Rights Reserved. */
+import React, { useCallback } from 'react';
+import { CathodeMonitorShell, type CathodeMonitorProps } from './CathodeMonitorShell';
+
 /**
- * Procedural 100% HTML5 Canvas B&W Cathode Screens for Hand Chamber III
- * ("Thunder's Anvil Forge") and Part B ("The Glass-Spine Watch Shutter").
- * Zero external video embeds. Honors Calm Lights & prefers-reduced-motion (WCAG 2.3.1 safe).
+ * Draw a suspended heavy carved cathedral buttress ashlar stone block with
+ * wrought-iron sling bands and forged chains.
  */
+function drawButtressStoneWeight(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  topY: number,
+  stoneW: number,
+  stoneH: number,
+  warmRimAlpha: number,
+): void {
+  ctx.save();
+  // Heavy iron hoist chain rising to upper foundry gantry
+  ctx.strokeStyle = '#3d332a';
+  ctx.lineWidth = 2.6;
+  ctx.setLineDash([4, 2.5]);
+  ctx.beginPath();
+  ctx.moveTo(cx, 0);
+  ctx.lineTo(cx, topY);
+  ctx.stroke();
+  ctx.setLineDash([]);
 
-import React, { useEffect, useRef } from 'react';
+  // Forged iron lifting shackle
+  ctx.strokeStyle = '#8b6e49';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(cx, topY + 2, 5.5, Math.PI, 0, false);
+  ctx.stroke();
 
-interface HandCathodeProps {
-  calmLights: boolean;
-  label: string;
-  caption: string;
-  calmCaption: string;
+  // Carved cathedral buttress ashlar stone block
+  const x = cx - stoneW / 2;
+  const y = topY + 4;
+  const stoneGrad = ctx.createLinearGradient(x, y, x + stoneW, y + stoneH);
+  stoneGrad.addColorStop(0, '#3e352d');
+  stoneGrad.addColorStop(0.55, '#221c17');
+  stoneGrad.addColorStop(1, '#0e0b09');
+  ctx.fillStyle = stoneGrad;
+  ctx.fillRect(x, y, stoneW, stoneH);
+
+  // Chiseled beveled masonry edge & warm molten rim reflection
+  ctx.strokeStyle = `rgba(255, 166, 78, ${warmRimAlpha})`;
+  ctx.lineWidth = 1.25;
+  ctx.strokeRect(x + 0.5, y + 0.5, stoneW - 1, stoneH - 1);
+
+  // Horizontal wrought-iron binding straps with rivets
+  ctx.fillStyle = '#14100d';
+  ctx.fillRect(x - 1, y + stoneH * 0.28, stoneW + 2, 4);
+  ctx.fillRect(x - 1, y + stoneH * 0.72, stoneW + 2, 4);
+  ctx.fillStyle = 'rgba(240, 184, 112, 0.45)';
+  ctx.fillRect(x, y + stoneH * 0.28, stoneW, 0.9);
+  ctx.fillRect(x, y + stoneH * 0.72, stoneW, 0.9);
+  ctx.restore();
 }
 
 /**
- * 1927 Metropolis-inspired B&W giant foundry flywheel, lever-hands & steam-hammer silhouette loop.
+ * Hand Chamber III Cathode Monitor:
+ * High-contrast chiaroscuro blacksmith's anvil, glowing molten iron pour, and
+ * heavy counterweighted cathedral buttress stones.
  */
-export const FoundryFlywheelCathodeScreen: React.FC<HandCathodeProps> = ({
+export const FoundryFlywheelCathodeScreen: React.FC<CathodeMonitorProps> = ({
   calmLights,
   label,
   caption,
   calmCaption,
+  lang,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const renderScene = useCallback(
+    (ctx: CanvasRenderingContext2D, w: number, h: number, tSec: number, isStatic: boolean) => {
+      const t = isStatic ? 2.8 : tSec;
+      const furnacePulse = isStatic ? 0.65 : 0.62 + 0.38 * Math.sin(t * 1.9); // ~0.30 Hz
+      const hoistLift = isStatic ? 0 : Math.sin(t * 0.95) * 9; // ~0.15 Hz heavy counterweight sway
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const w = canvas.width;
-    const h = canvas.height;
-    let rafId = 0;
-    const startTs = performance.now();
-
-    const renderFrame = (timeSec: number, isStatic: boolean) => {
-      // Deep monochrome foundry backdrop
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 14, w * 0.5, h * 0.5, w * 0.7);
-      bg.addColorStop(0, '#2a2a2f');
-      bg.addColorStop(0.65, '#131317');
-      bg.addColorStop(1, '#060608');
+      // 1. High-contrast obsidian foundry vault backdrop
+      const bg = ctx.createRadialGradient(w * 0.42, h * 0.62, 10, w * 0.48, h * 0.5, w * 0.75);
+      bg.addColorStop(0, '#441f0c');
+      bg.addColorStop(0.36, '#1f120b');
+      bg.addColorStop(0.75, '#0e0b09');
+      bg.addColorStop(1, '#060504');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Giant Riveted Foundry Flywheel (Left-Center)
-      const wheelX = 104;
-      const wheelY = 98;
-      const wheelR = 68;
-      const angle = isStatic ? 0.4 : timeSec * 0.55;
-
-      ctx.save();
-      ctx.translate(wheelX, wheelY);
-      ctx.rotate(angle);
-      ctx.strokeStyle = '#d4d4d8';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#52525b';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 0, wheelR - 11, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 8 Flywheel Spokes
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4;
-        ctx.strokeStyle = '#a1a1aa';
-        ctx.lineWidth = 4;
+      // Vaulted cathedral foundry masonry ribs in deep background
+      ctx.strokeStyle = 'rgba(130, 88, 52, 0.18)';
+      ctx.lineWidth = 4;
+      for (const bx of [w * 0.2, w * 0.54, w * 0.86]) {
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(a) * (wheelR - 5), Math.sin(a) * (wheelR - 5));
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx, h);
         ctx.stroke();
       }
-      ctx.fillStyle = '#18181b';
-      ctx.beginPath();
-      ctx.arc(0, 0, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#e4e4e7';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
 
-      // Silhouetted Foundry Operator Lever-Hands (Center-Bottom)
-      const leverTilt = isStatic ? -0.25 : Math.sin(timeSec * 1.15) * 0.34;
+      // 2. Heavy counterweighted cathedral buttress stones suspended on iron chains
+      drawButtressStoneWeight(ctx, w * 0.84, 24 + hoistLift, 38, 44, 0.34 + furnacePulse * 0.2);
+      drawButtressStoneWeight(ctx, w * 0.68, 42 - hoistLift * 0.75, 28, 34, 0.28 + furnacePulse * 0.16);
+
+      // Overhead foundry iron pulley beam
+      ctx.fillStyle = '#15100c';
+      ctx.fillRect(0, 0, w, 12);
+      ctx.strokeStyle = 'rgba(232, 160, 82, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 12);
+      ctx.lineTo(w, 12);
+      ctx.stroke();
+
+      // 3. Tilted cast-iron foundry crucible pouring glowing molten iron
+      const pourX = w * 0.36;
+      const crucibleY = h * 0.33;
+      const moldY = h * 0.83;
+
+      // Intense molten iron radial radiance
+      const pourGlow = ctx.createRadialGradient(pourX, h * 0.68, 4, pourX, h * 0.66, 118);
+      pourGlow.addColorStop(0, `rgba(255, 232, 162, ${0.52 + furnacePulse * 0.18})`);
+      pourGlow.addColorStop(0.28, `rgba(248, 128, 30, ${0.34 + furnacePulse * 0.12})`);
+      pourGlow.addColorStop(0.65, `rgba(148, 36, 10, ${0.14 + furnacePulse * 0.06})`);
+      pourGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = pourGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Tilted graphite-iron crucible body (left upper bay)
       ctx.save();
-      ctx.translate(188, 166);
-      ctx.strokeStyle = '#e4e4e7';
-      ctx.lineWidth = 3.5;
+      ctx.translate(w * 0.24, crucibleY);
+      ctx.rotate(0.46 + (isStatic ? 0 : Math.sin(t * 0.9) * 0.035));
+
+      const crucGrad = ctx.createLinearGradient(-22, -20, 24, 22);
+      crucGrad.addColorStop(0, '#3d3026');
+      crucGrad.addColorStop(0.55, '#19130f');
+      crucGrad.addColorStop(1, '#0b0806');
+      ctx.fillStyle = crucGrad;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.sin(leverTilt) * 44, -Math.cos(leverTilt) * 44);
-      ctx.stroke();
-      // Lever handle grip + gloved silhouette hand
-      ctx.fillStyle = '#f4f4f5';
-      ctx.beginPath();
-      ctx.arc(Math.sin(leverTilt) * 44, -Math.cos(leverTilt) * 44, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Control Pedestal Silhouette
-      ctx.fillStyle = '#09090b';
-      ctx.fillRect(168, 154, 42, 32);
-      ctx.strokeStyle = '#71717a';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(168, 154, 42, 32);
-
-      // Massive Steam-Hammer & Anvil Silhouette (Right Column)
-      const hammerWave = isStatic ? 0.35 : (Math.sin(timeSec * 1.8) + 1) * 0.5;
-      const ramY = 44 + hammerWave * 56;
-
-      // Hammer guide frame
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(236, 12, 10, 168);
-      ctx.fillRect(292, 12, 10, 168);
-
-      // Overhead steam cylinder
-      ctx.fillStyle = '#27272a';
-      ctx.strokeStyle = '#a1a1aa';
-      ctx.lineWidth = 1.6;
-      ctx.fillRect(246, 12, 46, 30);
-      ctx.strokeRect(246, 12, 46, 30);
-
-      // Piston shaft + heavy drop hammer head
-      ctx.fillStyle = '#d4d4d8';
-      ctx.fillRect(265, 42, 8, ramY - 36);
-      ctx.fillStyle = '#e4e4e7';
-      ctx.fillRect(248, ramY, 42, 24);
-      ctx.strokeStyle = '#09090b';
-      ctx.strokeRect(248, ramY, 42, 24);
-
-      // Thunder's Anvil Block at Base
-      ctx.fillStyle = '#18181b';
-      ctx.strokeStyle = '#d4d4d8';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(234, 152);
-      ctx.lineTo(304, 152);
-      ctx.lineTo(294, 134);
-      ctx.lineTo(244, 134);
+      ctx.moveTo(-22, -18);
+      ctx.lineTo(24, -18);
+      ctx.lineTo(18, 22);
+      ctx.lineTo(-16, 22);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 178, 92, 0.45)';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Rising monochrome steam plumes from hammer strike
-      for (let i = 0; i < 3; i++) {
-        const p = isStatic ? i * 0.3 : (timeSec * 0.55 + i * 0.33) % 1;
-        const sx = 269 + (i - 1) * 18 + Math.sin(p * 4) * 7;
-        const sy = 132 - p * 46;
-        const alpha = (1 - p) * 0.2;
-        ctx.fillStyle = `rgba(244, 244, 245, ${alpha.toFixed(3)})`;
+      // Glowing molten iron surface inside crucible lip
+      ctx.fillStyle = '#ffe58f';
+      ctx.beginPath();
+      ctx.ellipse(3, -17, 19, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Luminous molten iron stream cascading into keystone sand-cast mold
+      ctx.save();
+      const streamGrad = ctx.createLinearGradient(pourX, crucibleY + 2, pourX, moldY);
+      streamGrad.addColorStop(0, '#fff9d6');
+      streamGrad.addColorStop(0.45, '#ffbe42');
+      streamGrad.addColorStop(0.85, '#f26b1a');
+      streamGrad.addColorStop(1, '#ffe89c');
+
+      // Outer radiant heat sheath
+      ctx.strokeStyle = `rgba(255, 128, 28, ${0.46 + furnacePulse * 0.16})`;
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pourX - 2, crucibleY + 2);
+      ctx.quadraticCurveTo(pourX + 5, h * 0.56, pourX + 2, moldY);
+      ctx.stroke();
+
+      // White-hot molten core ribbon
+      ctx.strokeStyle = streamGrad;
+      ctx.lineWidth = 4.4;
+      ctx.beginPath();
+      ctx.moveTo(pourX - 2, crucibleY + 2);
+      ctx.quadraticCurveTo(pourX + 5, h * 0.56, pourX + 2, moldY);
+      ctx.stroke();
+
+      // Molten splash pool inside heavy cast-iron foundry mold box
+      ctx.fillStyle = '#18120e';
+      ctx.fillRect(pourX - 38, moldY - 2, 78, 22);
+      ctx.strokeStyle = 'rgba(255, 172, 74, 0.52)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pourX - 38, moldY - 2, 78, 22);
+
+      const poolGrad = ctx.createRadialGradient(pourX + 2, moldY, 2, pourX + 2, moldY, 32);
+      poolGrad.addColorStop(0, '#fffce0');
+      poolGrad.addColorStop(0.35, '#ffaa2b');
+      poolGrad.addColorStop(0.8, '#b8320a');
+      poolGrad.addColorStop(1, 'rgba(24, 18, 14, 0)');
+      ctx.fillStyle = poolGrad;
+      ctx.beginPath();
+      ctx.ellipse(pourX + 2, moldY, 32, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 4. Chiaroscuro Forged-Steel Blacksmith's Anvil (right foreground hero)
+      ctx.save();
+      const ax = w * 0.72;
+      const ay = h * 0.72;
+
+      // Massive oak & iron-banded anvil stump base
+      ctx.fillStyle = '#110d0a';
+      ctx.fillRect(ax - 24, ay + 18, 48, h - (ay + 18));
+      ctx.strokeStyle = 'rgba(255, 152, 64, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ax - 24, ay + 18);
+      ctx.lineTo(ax - 24, h);
+      ctx.stroke();
+
+      // Forged anvil silhouette with tapered bick/horn pointing toward molten glow
+      const anvilGrad = ctx.createLinearGradient(ax - 52, ay - 12, ax + 34, ay + 20);
+      anvilGrad.addColorStop(0, '#6b4728'); // Warm molten rim-light on horn
+      anvilGrad.addColorStop(0.26, '#2b221c');
+      anvilGrad.addColorStop(0.65, '#15110e');
+      anvilGrad.addColorStop(1, '#0b0908');
+      ctx.fillStyle = anvilGrad;
+
+      ctx.beginPath();
+      // Tapered conical horn (left)
+      ctx.moveTo(ax - 50, ay - 4);
+      ctx.quadraticCurveTo(ax - 34, ay - 10, ax - 18, ay - 10);
+      // Flat machined steel face & heel (top right)
+      ctx.lineTo(ax + 34, ay - 10);
+      ctx.lineTo(ax + 34, ay - 2);
+      ctx.lineTo(ax + 18, ay + 2);
+      // Curved waist down to flared foot
+      ctx.quadraticCurveTo(ax + 14, ay + 12, ax + 24, ay + 18);
+      ctx.lineTo(ax - 24, ay + 18);
+      ctx.quadraticCurveTo(ax - 15, ay + 11, ax - 18, ay + 3);
+      ctx.quadraticCurveTo(ax - 30, ay + 3, ax - 50, ay - 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp molten orange rim-light highlighting the anvil horn & top steel face
+      ctx.strokeStyle = `rgba(255, 198, 114, ${0.58 + furnacePulse * 0.24})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(ax - 50, ay - 4);
+      ctx.quadraticCurveTo(ax - 34, ay - 10, ax - 18, ay - 10);
+      ctx.lineTo(ax + 33, ay - 10);
+      ctx.stroke();
+
+      // Resting forged blacksmith hammer head & ash handle across the anvil face
+      ctx.fillStyle = '#251d17';
+      ctx.fillRect(ax - 2, ay - 19, 17, 9);
+      ctx.strokeStyle = 'rgba(255, 190, 108, 0.5)';
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(ax - 2, ay - 19, 17, 9);
+      ctx.strokeStyle = '#6c492a';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(ax + 6, ay - 15);
+      ctx.lineTo(ax + 32, ay - 25);
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Calmly rising warm forge embers drifting upward (<0.4 Hz, zero strobe)
+      for (let e = 0; e < 14; e += 1) {
+        const cycle = (t * 0.22 + e * 0.071) % 1;
+        const ex = pourX - 18 + ((e * 19.3) % 68) + Math.sin(cycle * Math.PI * 2 + e) * 8;
+        const ey = moldY - cycle * (h * 0.72);
+        const eAlpha = Math.sin(cycle * Math.PI) * 0.78;
+        ctx.fillStyle = e % 2 === 0 ? `rgba(255, 224, 134, ${eAlpha})` : `rgba(255, 134, 44, ${eAlpha})`;
         ctx.beginPath();
-        ctx.arc(sx, sy, 6 + p * 12, 0, Math.PI * 2);
+        ctx.arc(ex, ey, 1.1 + (e % 3) * 0.45, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      // Horizontal CRT scanlines
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
-      for (let y = 0; y < h; y += 3) {
-        ctx.fillRect(0, y, w, 1);
-      }
-
-      // Vintage silver-nitrate grain (frozen when Calm Lights active)
-      if (!isStatic) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
-        for (let g = 0; g < 60; g++) {
-          ctx.fillRect(Math.random() * w, Math.random() * h, 1.4, 1.4);
-        }
-      }
-
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.24, w * 0.5, h * 0.5, w * 0.65);
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, 'rgba(0,0,0,0.7)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, w, h);
-    };
-
-    if (calmLights) {
-      renderFrame(0, true);
-      return;
-    }
-
-    const tick = (now: number) => {
-      renderFrame((now - startTs) / 1000, false);
-      rafId = window.requestAnimationFrame(tick);
-    };
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [calmLights]);
+    },
+    [],
+  );
 
   return (
-    <div className="rounded-xl bg-[#0e0f13] border border-stone-700/90 p-3 space-y-2">
-      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-stone-400">
-        <span className="truncate">{label}</span>
-        <span className="text-stone-500 shrink-0">1927 · B&amp;W</span>
-      </div>
-      <div className="rounded-lg p-1.5 bg-gradient-to-b from-stone-800 via-stone-900 to-stone-950 border border-stone-700">
-        <canvas
-          ref={canvasRef}
-          width={320}
-          height={186}
-          className="w-full h-auto block rounded-md bg-black border border-stone-950"
-          aria-label="Monochrome 1927 foundry flywheel, lever-hands, and steam hammer cathode screen"
-        />
-      </div>
-      <p className="text-[11px] text-stone-400 leading-snug">
-        {calmLights ? calmCaption : caption}
-      </p>
-    </div>
+    <CathodeMonitorShell
+      calmLights={calmLights}
+      label={label}
+      caption={caption}
+      calmCaption={calmCaption}
+      lang={lang}
+      width={320}
+      height={188}
+      accentColor="#eb8634"
+      channelCode="CH-05 · ANVIL"
+      smpteIntervalSec={23}
+      renderScene={renderScene}
+    />
   );
 };
 
 /**
- * Static-flecked B&W Cathode Screen showing silent-film pendulum gears
- * for Part B: The Glass-Spine Watch Shutter.
+ * Hand Chamber Detour Cathode Monitor:
+ * Chiaroscuro cathedral buttress counterweights, shaded bronze winch gears, and
+ * heavy foundry escapement pendulum illuminated by warm forge glow.
  */
-export const PendulumGearsCathodeScreen: React.FC<HandCathodeProps> = ({
+export const PendulumGearsCathodeScreen: React.FC<CathodeMonitorProps> = ({
   calmLights,
   label,
   caption,
   calmCaption,
+  lang,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const renderScene = useCallback(
+    (ctx: CanvasRenderingContext2D, w: number, h: number, tSec: number, isStatic: boolean) => {
+      const t = isStatic ? 2.1 : tSec;
+      const swing = isStatic ? 0.16 : Math.sin(t * 1.45) * 0.24; // ~0.23 Hz smooth pendulum
+      const glowPulse = isStatic ? 0.65 : 0.6 + 0.4 * Math.sin(t * 1.6);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+      // 1. Deep foundry counterweight shaft backdrop
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#0c0a08');
+      bg.addColorStop(0.65, '#19120c');
+      bg.addColorStop(1, '#31190c');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
 
-    const w = canvas.width;
-    const h = canvas.height;
-    let rafId = 0;
-    const startTs = performance.now();
+      // Warm forge underglow rising from foundry floor below
+      const forgeGlow = ctx.createRadialGradient(w * 0.5, h + 12, 8, w * 0.5, h, 140);
+      forgeGlow.addColorStop(0, `rgba(255, 144, 42, ${0.42 + glowPulse * 0.16})`);
+      forgeGlow.addColorStop(0.55, 'rgba(138, 48, 12, 0.16)');
+      forgeGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = forgeGlow;
+      ctx.fillRect(0, 0, w, h);
 
-    const drawGear = (cx: number, cy: number, r: number, teeth: number, rot: number) => {
+      // 2. Counter-balanced cathedral buttress stone weights flanking the pendulum
+      const leftLift = isStatic ? 0 : Math.sin(t * 0.85) * 11;
+      drawButtressStoneWeight(ctx, w * 0.18, 42 + leftLift, 36, 46, 0.34 + glowPulse * 0.16);
+      drawButtressStoneWeight(ctx, w * 0.82, 54 - leftLift, 36, 46, 0.34 + glowPulse * 0.16);
+
+      // 3. Interlocking shaded bronze hoist escapement wheel at upper center
+      const gx = w * 0.5;
+      const gy = h * 0.34;
+      const outerR = 36;
+      const innerR = 30;
+      const teeth = 18;
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
+      ctx.translate(gx, gy);
+      ctx.rotate(t * 0.28);
       ctx.beginPath();
       const step = (Math.PI * 2) / teeth;
-      for (let i = 0; i < teeth; i++) {
+      for (let i = 0; i < teeth; i += 1) {
         const a0 = i * step;
-        const a1 = a0 + step * 0.25;
-        const a2 = a0 + step * 0.55;
-        const a3 = a0 + step * 0.78;
-        if (i === 0) ctx.moveTo(Math.cos(a0) * (r - 6), Math.sin(a0) * (r - 6));
-        else ctx.lineTo(Math.cos(a0) * (r - 6), Math.sin(a0) * (r - 6));
-        ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
-        ctx.lineTo(Math.cos(a2) * r, Math.sin(a2) * r);
-        ctx.lineTo(Math.cos(a3) * (r - 6), Math.sin(a3) * (r - 6));
+        const a1 = a0 + step * 0.3;
+        const a2 = a0 + step * 0.65;
+        if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+        else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+        ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+        ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
       }
       ctx.closePath();
-      ctx.fillStyle = '#3f3f46';
+      const wheelGrad = ctx.createRadialGradient(-8, -8, 4, 0, 0, outerR);
+      wheelGrad.addColorStop(0, '#e8bf6a');
+      wheelGrad.addColorStop(0.55, '#855b23');
+      wheelGrad.addColorStop(1, '#2a1b0a');
+      ctx.fillStyle = wheelGrad;
       ctx.fill();
-      ctx.strokeStyle = '#d4d4d8';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(255, 214, 134, 0.45)';
+      ctx.lineWidth = 1;
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
-      ctx.fillStyle = '#111114';
+      ctx.arc(0, 0, 21, 0, Math.PI * 2);
+      ctx.fillStyle = '#140f0a';
       ctx.fill();
+      for (let s = 0; s < 5; s += 1) {
+        const sa = (s * Math.PI * 2) / 5;
+        ctx.strokeStyle = '#9e7030';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(sa) * 22, Math.sin(sa) * 22);
+        ctx.stroke();
+      }
       ctx.restore();
-    };
 
-    const drawFrame = (timeSec: number, isStatic: boolean) => {
-      ctx.fillStyle = '#0e0f13';
-      ctx.fillRect(0, 0, w, h);
-
-      const swing = isStatic ? 0.28 : Math.sin(timeSec * 1.4) * 0.44;
-      const rot = isStatic ? 0.3 : timeSec * 0.52;
-
-      // Twin meshed escapement gears
-      drawGear(114, 62, 34, 12, rot);
-      drawGear(174, 86, 26, 10, -rot * 1.2 + 0.15);
-
-      // Silent-film swinging pendulum rod & brass/silver bob
-      const px = w * 0.5;
-      const py = 20;
-      const len = 118;
-      const bx = px + Math.sin(swing) * len;
-      const by = py + Math.cos(swing) * len;
-
-      ctx.strokeStyle = '#e4e4e7';
+      // 4. Swinging forged-brass foundry pendulum bob
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(swing);
+      ctx.strokeStyle = '#c89948';
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineTo(bx, by);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 84);
       ctx.stroke();
 
-      ctx.fillStyle = '#d4d4d8';
+      const bobGrad = ctx.createRadialGradient(-4, 80, 2, 0, 84, 16);
+      bobGrad.addColorStop(0, '#ffe39a');
+      bobGrad.addColorStop(0.5, '#b67d2e');
+      bobGrad.addColorStop(1, '#36210a');
+      ctx.fillStyle = bobGrad;
       ctx.beginPath();
-      ctx.arc(bx, by, 13, 0, Math.PI * 2);
+      ctx.arc(0, 84, 14.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#18181b';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 224, 146, 0.65)';
+      ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      // Static flecks & scanlines
-      if (!isStatic) {
-        for (let i = 0; i < 110; i++) {
-          const v = Math.random() > 0.5 ? 230 : 30;
-          ctx.fillStyle = `rgba(${v},${v},${v},0.1)`;
-          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 1.5);
-        }
-      }
-
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
-      for (let y = 0; y < h; y += 3) {
-        ctx.fillRect(0, y, w, 1);
-      }
-
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.2, w * 0.5, h * 0.5, w * 0.64);
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, 'rgba(0,0,0,0.74)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, w, h);
-    };
-
-    if (calmLights) {
-      drawFrame(0, true);
-      return;
-    }
-
-    const tick = (now: number) => {
-      drawFrame((now - startTs) / 1000, false);
-      rafId = window.requestAnimationFrame(tick);
-    };
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [calmLights]);
+      // Central pivot cap
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f0ca78';
+      ctx.fill();
+      ctx.restore();
+    },
+    [],
+  );
 
   return (
-    <div className="rounded-xl bg-[#0e0f13] border border-stone-700/90 p-3 space-y-2">
-      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-stone-400">
-        <span className="truncate">{label}</span>
-        <span className="text-stone-500 shrink-0">CRT · GEARS</span>
-      </div>
-      <div className="rounded-lg p-1.5 bg-gradient-to-b from-stone-800 via-stone-900 to-stone-950 border border-stone-700">
-        <canvas
-          ref={canvasRef}
-          width={300}
-          height={174}
-          className="w-full h-auto block rounded-md bg-black border border-stone-950"
-          aria-label="Static-flecked monochrome cathode monitor showing silent-film pendulum gears"
-        />
-      </div>
-      <p className="text-[11px] text-stone-400 leading-snug">
-        {calmLights ? calmCaption : caption}
-      </p>
-    </div>
+    <CathodeMonitorShell
+      calmLights={calmLights}
+      label={label}
+      caption={caption}
+      calmCaption={calmCaption}
+      lang={lang}
+      width={300}
+      height={176}
+      accentColor="#df8f3c"
+      channelCode="CH-06 · FORGE"
+      smpteIntervalSec={21}
+      renderScene={renderScene}
+    />
   );
 };

@@ -867,6 +867,7 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
               label={copy.flywheelLabel}
               caption={copy.flywheelCaption}
               calmCaption={copy.flywheelCalmCaption}
+              lang={questState.lang}
             />
 
             {/* Inspectable Iron-Bound Supply Chest (Northern Expedition) */}
@@ -1361,6 +1362,7 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
               label={copy.shutterMonitorLabel}
               caption={copy.shutterMonitorCaption}
               calmCaption={copy.shutterMonitorCalmCaption}
+              lang={questState.lang}
             />
           </aside>
 
