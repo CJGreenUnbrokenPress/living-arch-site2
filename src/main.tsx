@@ -3,7 +3,6 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import {SubArchQuestOverlay} from './quest/SubArchQuestOverlay.tsx';
 import './index.css';
-import './fortuneParlor';
 import './carnivalMidway';
 import './sanctumSatchel';
 

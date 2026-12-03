@@ -13,7 +13,7 @@
  *     - unbroken_hunt_doors (LIVING_ARCH_GATE_CONFIG.storageKey)
  * - Auto-imports incoming ?up_bypass=heart,hands,brain URL parameters
  * - Preserves up_shards & up_bypass across outbound cross-domain links
- * - Seamless traversal to/from window.openBrassSeerWaystation() (Zorvak's Fortune Parlor)
+ * - Points Fortune Machine badges cleanly to https://unbrokenpress.com/#sanctum
  * - Auto-opens via ?midway=1..6 query parameter
  */
 
@@ -57,7 +57,6 @@ interface MidwayBypassRecord {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const w = window as unknown as {
     __UNBROKEN_CARNIVAL_MIDWAY__?: boolean;
-    openBrassSeerWaystation?: () => void;
     openCarnivalMidway?: (startBooth?: number, from?: string) => void;
     webkitAudioContext?: typeof AudioContext;
   };
@@ -295,7 +294,7 @@ interface MidwayBypassRecord {
       doors: [
         { type: 'booth', target: 3, style: 'shaft', name: 'Left Passage: Soda-Bottle Ring Toss' },
         { type: 'booth', target: 5, style: 'rift', name: 'Center Passage: Lead Milk-Bottle Stack' },
-        { type: 'parlor', style: 'shaft', name: 'Right Passage: Zorvak’s Fortune Parlor' },
+        { type: 'parlor', style: 'shaft', name: 'Right Passage: Master Fortune Machine (Sanctum)' },
       ],
     },
     3: {
@@ -337,7 +336,7 @@ interface MidwayBypassRecord {
       doors: [
         { type: 'booth', target: 5, style: 'shaft', name: 'Left Passage: Lead Milk-Bottle Stack' },
         { type: 'booth', target: 1, style: 'rift', name: 'Center Passage: Blunt-Tip Balloon Bust' },
-        { type: 'parlor', style: 'rift', name: 'Right Passage: Zorvak’s Fortune Parlor' },
+        { type: 'parlor', style: 'rift', name: 'Right Passage: Master Fortune Machine (Sanctum)' },
       ],
     },
     5: {
@@ -527,7 +526,7 @@ interface MidwayBypassRecord {
           <h2 class="up-midway-h2" id="upMidwayTitle"></h2>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="up-midway-exitbtn" id="upToParlorBtn">🔮 Zorvak’s Parlor</button>
+          <a class="up-midway-exitbtn" id="upToSanctumFortuneLink" href="https://unbrokenpress.com/#sanctum" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;">🔮 Master Fortune Machine (Sanctum) ↗</a>
           <button type="button" class="up-midway-exitbtn" id="upMidwayClose">← Leave Midway</button>
         </div>
       </div>
@@ -756,18 +755,27 @@ interface MidwayBypassRecord {
         a.rel = 'noopener noreferrer';
         a.innerHTML = `<span class="up-maze-door-tag">${slotNames[idx]} • Cross-Domain</span><span class="up-maze-door-name">${dest.label} →</span>`;
         doorsEl.appendChild(a);
+      } else if (d.type === 'parlor') {
+        const a = document.createElement('a');
+        a.className = `up-maze-door ${d.style}`;
+        const bypasses = Object.keys(loadBypasses());
+        const carryParams = new URLSearchParams();
+        if (bypasses.length) carryParams.set('up_bypass', bypasses.join(','));
+        const qsShards = new URLSearchParams(window.location.search).get('up_shards');
+        if (qsShards) carryParams.set('up_shards', qsShards);
+        const carryStr = carryParams.toString();
+        a.href = `https://unbrokenpress.com/${carryStr ? '?' + carryStr : ''}#sanctum`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.innerHTML = `<span class="up-maze-door-tag">${slotNames[idx]} • Master Sanctum</span><span class="up-maze-door-name">${d.name} ↗</span>`;
+        doorsEl.appendChild(a);
       } else {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `up-maze-door ${d.style}`;
         btn.innerHTML = `<span class="up-maze-door-tag">${slotNames[idx]} • Maze Tunnel</span><span class="up-maze-door-name">${d.name} →</span>`;
         btn.addEventListener('click', () => {
-          if (d.type === 'parlor' && w.openBrassSeerWaystation) {
-            modal.classList.remove('open');
-            w.openBrassSeerWaystation();
-          } else {
-            renderBooth(d.target || 1, booth.title);
-          }
+          renderBooth(d.target || 1, booth.title);
         });
         doorsEl.appendChild(btn);
       }
@@ -830,10 +838,6 @@ interface MidwayBypassRecord {
 
   modal.querySelector('#upMidwayClose')!.addEventListener('click', () => {
     modal.classList.remove('open');
-  });
-  modal.querySelector('#upToParlorBtn')!.addEventListener('click', () => {
-    modal.classList.remove('open');
-    if (w.openBrassSeerWaystation) w.openBrassSeerWaystation();
   });
   modal.addEventListener('click', (e) => {
     if (e.target === modal) modal.classList.remove('open');

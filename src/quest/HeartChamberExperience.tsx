@@ -33,7 +33,6 @@ import {
   QuestLang,
   SANCTUM_BRIDGE_URL,
   SubArchQuestState,
-  mintHeartShardIII,
 } from './questConfig';
 
 type HeartSubView = 'HEARTH' | 'DETOUR_POST' | 'SUN_SHORN_OVERLOOK' | 'RELIQUARY';
@@ -542,6 +541,7 @@ interface HeartChamberExperienceProps {
   onSetLang: (lang: QuestLang) => void;
   onToggleCalmLights: () => void;
   onPersistState: (updater: (prev: SubArchQuestState) => SubArchQuestState) => void;
+  onProceedToGranary: () => void;
   onBackToBoiler: () => void;
   onReturnToGame: () => void;
 }
@@ -551,6 +551,7 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
   onSetLang,
   onToggleCalmLights,
   onPersistState,
+  onProceedToGranary,
   onBackToBoiler,
   onReturnToGame,
 }) => {
@@ -653,7 +654,7 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
   };
 
   const handleEnterArchway = useCallback(
-    async (choice: ArchwayChoice) => {
+    (choice: ArchwayChoice) => {
       if (!selectedFracture || !selectedAlloy || minting) return;
 
       const isTrueExit =
@@ -663,29 +664,20 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
 
       if (isTrueExit) {
         setMinting(true);
-        try {
-          const shardToStore = questState.heartShard ?? (await mintHeartShardIII());
-          heartChamberSoundscape.playReliquaryMint();
-          onPersistState((prev) => ({
-            ...prev,
-            hearthTended: true,
-            heartShard: shardToStore,
-            unlockedEngines: {
-              ...prev.unlockedEngines,
-              heart: true,
-            },
-          }));
-          setSubView('RELIQUARY');
-        } finally {
-          setMinting(false);
-        }
+        onPersistState((prev) => ({
+          ...prev,
+          hearthTended: true,
+        }));
+        heartChamberSoundscape.stop();
+        onProceedToGranary();
+        setMinting(false);
       } else {
         // Any other combination or flanking archway routes cleanly to Part B: Shutter Post
         heartChamberSoundscape.playAlloySelect(false);
         setSubView('DETOUR_POST');
       }
     },
-    [selectedFracture, selectedAlloy, minting, questState.heartShard, onPersistState]
+    [selectedFracture, selectedAlloy, minting, onPersistState, onProceedToGranary]
   );
 
   const handleCopyShard = async () => {
@@ -1430,6 +1422,16 @@ export const HeartChamberExperience: React.FC<HeartChamberExperienceProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  heartChamberSoundscape.stop();
+                  onProceedToGranary();
+                }}
+                className="px-4 py-2 text-xs font-semibold text-amber-100 bg-[#261c12] hover:bg-[#332416] border border-[#e5c158]/65 rounded-lg cursor-pointer"
+              >
+                {questState.lang === 'es' ? 'Repetir Granero' : 'Replay Granary Choir'}
+              </button>
               <button
                 type="button"
                 onClick={() => setSubView('HEARTH')}

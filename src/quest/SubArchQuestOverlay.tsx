@@ -18,6 +18,7 @@ import {
   KeyRound,
   Lock,
   Moon,
+  Music,
   Play,
   Unlock,
   Volume2,
@@ -35,6 +36,7 @@ import { UnbrokenPressLogo } from '../components/UnbrokenPressLogo';
 import { BRAND_CONFIG } from '../config/brandConfig';
 import { boilerSoundscape } from './boilerSoundscape';
 import { BrainChamberExperience } from './BrainChamberExperience';
+import { GranaryChoirExperience } from './GranaryChoirExperience';
 import { HandChamberExperience } from './HandChamberExperience';
 import { HeartChamberExperience } from './HeartChamberExperience';
 import { KeystoneSlideBox } from './KeystoneSlideBox';
@@ -241,6 +243,7 @@ export const SubArchQuestOverlay: React.FC = () => {
   const [heartChamberOpen, setHeartChamberOpen] = useState<boolean>(false);
   const [handChamberOpen, setHandChamberOpen] = useState<boolean>(false);
   const [brainChamberOpen, setBrainChamberOpen] = useState<boolean>(false);
+  const [granaryEngine, setGranaryEngine] = useState<WorldEngineId | null>(null);
 
   const [activePortalId, setActivePortalId] = useState<WorldEngineId | null>(null);
   const [shardInput, setShardInput] = useState<string>('');
@@ -306,7 +309,9 @@ export const SubArchQuestOverlay: React.FC = () => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
       e.stopPropagation();
-      if (heartChamberOpen) {
+      if (granaryEngine) {
+        setGranaryEngine(null);
+      } else if (heartChamberOpen) {
         setHeartChamberOpen(false);
       } else if (handChamberOpen) {
         setHandChamberOpen(false);
@@ -324,7 +329,7 @@ export const SubArchQuestOverlay: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown, { capture: true });
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
-  }, [viewMode, heartChamberOpen, handChamberOpen, brainChamberOpen, activePortalId, ledgerOpen]);
+  }, [viewMode, granaryEngine, heartChamberOpen, handChamberOpen, brainChamberOpen, activePortalId, ledgerOpen]);
 
   const handleSetLang = (lang: QuestLang) => {
     persistState((prev) => ({ ...prev, lang }));
@@ -346,6 +351,7 @@ export const SubArchQuestOverlay: React.FC = () => {
 
   // Immediate <5ms synchronous dismissal into core Living Arch gameplay
   const handlePlayNow = () => {
+    setGranaryEngine(null);
     setHeartChamberOpen(false);
     setHandChamberOpen(false);
     setBrainChamberOpen(false);
@@ -384,6 +390,17 @@ export const SubArchQuestOverlay: React.FC = () => {
     const nextIdx = questState.duckClicks % copy.duckQuips.length;
     setDuckToast(copy.duckQuips[nextIdx]);
     persistState((prev) => ({ ...prev, duckClicks: prev.duckClicks + 1 }));
+  };
+
+  const handleOpenGranary = (engine: WorldEngineId) => {
+    if (boilerSoundscape.isRunning()) {
+      boilerSoundscape.stop();
+      setSoundEnabled(false);
+    }
+    setHeartChamberOpen(false);
+    setHandChamberOpen(false);
+    setBrainChamberOpen(false);
+    setGranaryEngine(engine);
   };
 
   const handleOpenPortal = (id: WorldEngineId) => {
@@ -859,59 +876,75 @@ export const SubArchQuestOverlay: React.FC = () => {
                   const isUnlocked = questState.unlockedEngines[engineId];
 
                   return (
-                    <button
-                      key={engineId}
-                      type="button"
-                      onClick={() => handleOpenPortal(engineId)}
-                      className={`sanctum-engine-door ${token.doorClass} sanctum-engine-door--monument group text-center gap-3.5 focus-visible:outline-2 focus-visible:outline-amber-300`}
-                    >
-                      <span
-                        className="relative z-10 text-[11px] font-mono font-semibold inline-flex items-center gap-1.5"
-                        style={{ color: isUnlocked ? token.glowVar : '#cbd5e1' }}
+                    <div key={engineId} className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenPortal(engineId)}
+                        className={`sanctum-engine-door ${token.doorClass} sanctum-engine-door--monument group flex-1 text-center gap-3.5 focus-visible:outline-2 focus-visible:outline-amber-300`}
                       >
-                        {isUnlocked ? (
-                          <Unlock className="w-3.5 h-3.5" />
-                        ) : (
-                          <Lock className="w-3.5 h-3.5" />
-                        )}
-                        <span>
+                        <span
+                          className="relative z-10 text-[11px] font-mono font-semibold inline-flex items-center gap-1.5"
+                          style={{ color: isUnlocked ? token.glowVar : '#cbd5e1' }}
+                        >
+                          {isUnlocked ? (
+                            <Unlock className="w-3.5 h-3.5" />
+                          ) : (
+                            <Lock className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {isUnlocked
+                              ? questState.lang === 'es'
+                                ? 'COMPLETADO'
+                                : 'CLEARED'
+                              : info.sealedStatus}
+                          </span>
+                        </span>
+
+                        <div className="relative z-10 w-full flex justify-center">
+                          <SanctumArchDoorway
+                            engine={engineId}
+                            unlocked={isUnlocked}
+                            className="w-40 sm:w-full sm:max-w-[196px] aspect-[220/296]"
+                          />
+                        </div>
+
+                        <div className="relative z-10 space-y-1 text-center">
+                          <h4
+                            className="font-display text-base font-bold"
+                            style={{ color: token.glowVar }}
+                          >
+                            {info.portalTitle}
+                          </h4>
+                          <p className="text-[11px] text-stone-300 leading-snug">
+                            {info.engineSubtitle}
+                          </p>
+                        </div>
+
+                        <div className="relative z-10 w-full pt-2.5 border-t border-white/10 text-center text-xs font-semibold text-stone-100 group-hover:text-amber-200">
                           {isUnlocked
                             ? questState.lang === 'es'
-                              ? 'COMPLETADO'
-                              : 'CLEARED'
-                            : info.sealedStatus}
-                        </span>
-                      </span>
+                              ? 'CLEARED · Ver Relicario'
+                              : 'CLEARED · Open Reliquary'
+                            : copy.portalInspectAction}{' '}
+                          →
+                        </div>
+                      </button>
 
-                      <div className="relative z-10 w-full flex justify-center">
-                        <SanctumArchDoorway
-                          engine={engineId}
-                          unlocked={isUnlocked}
-                          className="w-40 sm:w-full sm:max-w-[196px] aspect-[220/296]"
-                        />
-                      </div>
-
-                      <div className="relative z-10 space-y-1 text-center">
-                        <h4
-                          className="font-display text-base font-bold"
-                          style={{ color: token.glowVar }}
+                      {isUnlocked && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenGranary(engineId)}
+                          className="w-full min-h-[38px] px-3 py-1.5 text-[11px] font-mono font-semibold text-amber-200 hover:text-amber-100 bg-[#1b150e] hover:bg-[#271d12] border border-[#e5c158]/50 rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
                         >
-                          {info.portalTitle}
-                        </h4>
-                        <p className="text-[11px] text-stone-300 leading-snug">
-                          {info.engineSubtitle}
-                        </p>
-                      </div>
-
-                      <div className="relative z-10 w-full pt-2.5 border-t border-white/10 text-center text-xs font-semibold text-stone-100 group-hover:text-amber-200">
-                        {isUnlocked
-                          ? questState.lang === 'es'
-                            ? 'CLEARED · Ver Relicario'
-                            : 'CLEARED · Open Reliquary'
-                          : copy.portalInspectAction}{' '}
-                        →
-                      </div>
-                    </button>
+                          <Music className="w-3.5 h-3.5 text-[#e5c158] shrink-0" />
+                          <span>
+                            {questState.lang === 'es'
+                              ? 'Repetir Granero'
+                              : 'Replay Granary Choir'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -1139,6 +1172,7 @@ export const SubArchQuestOverlay: React.FC = () => {
           onSetLang={handleSetLang}
           onToggleCalmLights={handleToggleCalmLights}
           onPersistState={persistState}
+          onProceedToGranary={() => handleOpenGranary('heart')}
           onBackToBoiler={() => setHeartChamberOpen(false)}
           onReturnToGame={handlePlayNow}
         />
@@ -1151,6 +1185,7 @@ export const SubArchQuestOverlay: React.FC = () => {
           onSetLang={handleSetLang}
           onToggleCalmLights={handleToggleCalmLights}
           onPersistState={persistState}
+          onProceedToGranary={() => handleOpenGranary('hand')}
           onBackToBoiler={() => setHandChamberOpen(false)}
           onReturnToGame={handlePlayNow}
         />
@@ -1163,7 +1198,30 @@ export const SubArchQuestOverlay: React.FC = () => {
           onSetLang={handleSetLang}
           onToggleCalmLights={handleToggleCalmLights}
           onPersistState={persistState}
+          onProceedToGranary={() => handleOpenGranary('brain')}
           onBackToBoiler={() => setBrainChamberOpen(false)}
+          onReturnToGame={handlePlayNow}
+        />
+      )}
+
+      {/* Layer 2: The Brass Weathervane Barnyard Choir — Clockwork Granary Parlour */}
+      {granaryEngine && (
+        <GranaryChoirExperience
+          activeEngine={granaryEngine}
+          questState={questState}
+          onSetLang={handleSetLang}
+          onToggleCalmLights={handleToggleCalmLights}
+          onPersistState={persistState}
+          onMintComplete={(engine) => {
+            setGranaryEngine(null);
+            handleOpenPortal(engine);
+          }}
+          onBackToLayer1={() => {
+            const target = granaryEngine;
+            setGranaryEngine(null);
+            handleOpenPortal(target);
+          }}
+          onBackToBoiler={() => setGranaryEngine(null)}
           onReturnToGame={handlePlayNow}
         />
       )}

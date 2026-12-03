@@ -36,7 +36,6 @@ import {
   QuestLang,
   SANCTUM_BRIDGE_URL,
   SubArchQuestState,
-  mintHandShardIII,
 } from './questConfig';
 
 type HandSubView = 'FORGE' | 'WATCH_SHUTTER' | 'SLAG_SIDING' | 'RELIQUARY';
@@ -513,6 +512,7 @@ interface HandChamberExperienceProps {
   onSetLang: (lang: QuestLang) => void;
   onToggleCalmLights: () => void;
   onPersistState: (updater: (prev: SubArchQuestState) => SubArchQuestState) => void;
+  onProceedToGranary: () => void;
   onBackToBoiler: () => void;
   onReturnToGame: () => void;
 }
@@ -522,6 +522,7 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
   onSetLang,
   onToggleCalmLights,
   onPersistState,
+  onProceedToGranary,
   onBackToBoiler,
   onReturnToGame,
 }) => {
@@ -709,34 +710,25 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
   };
 
   const handleEnterFoundryArch = useCallback(
-    async (choice: FoundryArchChoice) => {
+    (choice: FoundryArchChoice) => {
       if (minting) return;
       const isTrueExit = choice === 'center' && isZeroShear;
 
       if (isTrueExit) {
         setMinting(true);
-        try {
-          const shardToStore = questState.handShard ?? (await mintHandShardIII());
-          handChamberSoundscape.playReliquaryMint();
-          onPersistState((prev) => ({
-            ...prev,
-            rivetsQuenched: true,
-            handShard: shardToStore,
-            unlockedEngines: {
-              ...prev.unlockedEngines,
-              hand: true,
-            },
-          }));
-          setSubView('RELIQUARY');
-        } finally {
-          setMinting(false);
-        }
+        onPersistState((prev) => ({
+          ...prev,
+          rivetsQuenched: true,
+        }));
+        handChamberSoundscape.stop();
+        onProceedToGranary();
+        setMinting(false);
       } else {
         handChamberSoundscape.playRivetClangMiss();
         setSubView('WATCH_SHUTTER');
       }
     },
-    [minting, isZeroShear, questState.handShard, onPersistState]
+    [minting, isZeroShear, onPersistState, onProceedToGranary]
   );
 
   const handleCopyShard = async () => {
@@ -1531,6 +1523,16 @@ export const HandChamberExperience: React.FC<HandChamberExperienceProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  handChamberSoundscape.stop();
+                  onProceedToGranary();
+                }}
+                className="px-4 py-2 text-xs font-semibold text-amber-100 bg-[#261c12] hover:bg-[#332416] border border-[#e5c158]/65 rounded-lg cursor-pointer"
+              >
+                {questState.lang === 'es' ? 'Repetir Granero' : 'Replay Granary Choir'}
+              </button>
               <button
                 type="button"
                 onClick={() => setSubView('FORGE')}

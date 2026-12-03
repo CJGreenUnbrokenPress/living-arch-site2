@@ -40,7 +40,6 @@ import {
   QuestLang,
   SANCTUM_BRIDGE_URL,
   SubArchQuestState,
-  mintBrainShardIII,
 } from './questConfig';
 
 type BrainSubRoom = 'astrolabe' | 'louver_gallery' | 'scroll_alcove' | 'reliquary';
@@ -53,6 +52,7 @@ interface BrainChamberExperienceProps {
   onSetLang: (lang: QuestLang) => void;
   onToggleCalmLights: () => void;
   onPersistState: (updater: (prev: SubArchQuestState) => SubArchQuestState) => void;
+  onProceedToGranary: () => void;
   onBackToBoiler: () => void;
   onReturnToGame: () => void;
 }
@@ -622,6 +622,7 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
   onSetLang,
   onToggleCalmLights,
   onPersistState,
+  onProceedToGranary,
   onBackToBoiler,
   onReturnToGame,
 }) => {
@@ -787,26 +788,17 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
     brainChamberSoundscape.playAxiomSelect(willAttune);
   };
 
-  const handleEnterArchway = async (arch: 'west' | 'center' | 'east') => {
+  const handleEnterArchway = (arch: 'west' | 'center' | 'east') => {
     if (arch === 'center' && axiomsAttuned) {
       if (minting) return;
       setMinting(true);
-      try {
-        const shard = questState.brainShard ?? (await mintBrainShardIII());
-        onPersistState((prev) => ({
-          ...prev,
-          astrolabeAligned: true,
-          brainShard: shard,
-          unlockedEngines: {
-            ...prev.unlockedEngines,
-            brain: true,
-          },
-        }));
-        brainChamberSoundscape.playReliquaryMint();
-        setSubRoom('reliquary');
-      } finally {
-        setMinting(false);
-      }
+      onPersistState((prev) => ({
+        ...prev,
+        astrolabeAligned: true,
+      }));
+      brainChamberSoundscape.stop();
+      onProceedToGranary();
+      setMinting(false);
       return;
     }
 
@@ -1032,6 +1024,16 @@ export const BrainChamberExperience: React.FC<BrainChamberExperienceProps> = ({
                   <span>{copy.bridgeButton}</span>
                   <ExternalLink className="w-4 h-4 shrink-0" />
                 </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    brainChamberSoundscape.stop();
+                    onProceedToGranary();
+                  }}
+                  className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-amber-100 bg-[#261c12] hover:bg-[#332416] border border-[#e5c158]/65 rounded-lg transition-colors cursor-pointer"
+                >
+                  {questState.lang === 'es' ? 'Repetir Granero' : 'Replay Granary Choir'}
+                </button>
                 <button
                   type="button"
                   onClick={() => setSubRoom('astrolabe')}
